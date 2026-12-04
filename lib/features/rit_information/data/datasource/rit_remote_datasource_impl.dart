@@ -399,7 +399,7 @@ class RitRemoteDataSourceImpl implements RitRemoteDataSource {
       // throw ServerException(message: 'Test Post', statusCode: 500);
 
       final response = await dioClient.post(
-        ApiEndpoints.handoverCollector,
+        ApiEndpoints.arriveAtOfficeCollector,
         data: formData,
         contentType: Headers.multipartFormDataContentType,
       );

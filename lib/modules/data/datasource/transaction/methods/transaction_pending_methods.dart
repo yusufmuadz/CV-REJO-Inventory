@@ -2,7 +2,6 @@ part of '../transaction_datasource_impl.dart';
 
 extension TransactionPendingMethods on TransactionRemoteDataSourceImpl {
   // ============ POST PENDING PO/TRANSACTION DEFAULT ============
-  @override
   Future<ResponseModelBasic> _postPendingTransaction(
     ParamsEndingOrder params,
   ) async {
@@ -30,7 +29,6 @@ extension TransactionPendingMethods on TransactionRemoteDataSourceImpl {
   }
 
   // ============ POST PENDING PO/TRANSACTION DRIVER ============
-  @override
   Future<ResponseModelBasic> _postPendingTransactionDriver(
     ParamsTroubleRIT params,
   ) async {

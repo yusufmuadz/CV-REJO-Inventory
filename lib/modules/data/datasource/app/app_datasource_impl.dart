@@ -1,5 +1,6 @@
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../features/detail_order/data/models/response_model_basic.dart';
 import '../../../../features/home/data/models/response_model_get_home.dart';
 import '../../../helpers/api_request_handler.dart';
 import '../../models/app/response_model_app_version.dart';
@@ -8,6 +9,7 @@ import '../../models/app/response_model_app_version.dart';
 abstract class AppRemoteDataSource {
   Future<ResponseModelGetHome> getHomeData();
   Future<ResponseModelAppVersion> checkVersionApp();
+  Future<ResponseModelBasic> unauthenticatedUser();
 }
 
 // ======== CHILD DATASOURCE ========
@@ -33,6 +35,15 @@ class AppRemoteDataSourceImpl implements AppRemoteDataSource {
       request: () =>
           dioClient.get(ApiEndpoints.checkVersion, skipNetworkCheck: true),
       parser: (parser) => ResponseModelAppVersion.fromMap(parser),
+    );
+  }
+
+  // ============ CHECK UNAUTHENTICATED USER ============
+  @override
+  Future<ResponseModelBasic> unauthenticatedUser() async {
+    return apiRequest.execute<ResponseModelBasic>(
+      request: () => dioClient.get('/test-401'),
+      parser: (parser) => ResponseModelBasic.fromMap(parser),
     );
   }
 }

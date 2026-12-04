@@ -3,6 +3,10 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Response, FormData;
+import 'package:get_storage/get_storage.dart';
+import '../../routes/app_pages.dart';
+import '../middlewares/app_role.dart';
+import '../services/dialog_service.dart';
 import '../services/storage_service.dart';
 import 'base_response.dart';
 // import 'connectivity_network.dart';
@@ -12,6 +16,7 @@ import 'koneksi_check.dart';
 
 class DioClient {
   late Dio dio;
+  final DialogService _dialogService = Get.find<DialogService>();
   final KoneksiCheck _network = Get.find<KoneksiCheck>();
 
   DioClient(TokenStorage tokenStorage) {
@@ -32,6 +37,19 @@ class DioClient {
     dio.interceptors.add(
       QueuedInterceptorsWrapper(
         onRequest: (options, handler) {
+          // debugPrint('ON REQUEST');
+          // // TEST 401
+          // if (options.path.contains('/test-401')) {
+          //   return handler.resolve(
+          //     Response(
+          //       requestOptions: options,
+          //       statusCode: 401,
+          //       data: {'message': 'Unauthenticated.'},
+          //     ),
+          //     true, // Lanjutkan ke response interceptor
+          //   );
+          // }
+
           // Skip pengecekan koneksi jika diminta
           final skipNetworkCheck = options.extra['skipNetworkCheck'] == true;
 
@@ -50,12 +68,32 @@ class DioClient {
           return handler.next(options);
         },
         onResponse: (response, handler) {
+          // debugPrint('ON RESPONSE');
+          if (response.statusCode == 401) {
+            _handlerSessionExpired(tokenStorage);
+            return;
+          }
+
           if (response.statusCode != null && response.statusCode! >= 400) {
             _handleApiError(response);
           }
           return handler.next(response);
         },
         onError: (DioException e, handler) {
+          // debugPrint('ON ERROR');
+          // debugPrint('TYPE       : ${e.type}');
+          // debugPrint('MESSAGE    : ${e.message}');
+          // debugPrint('ERROR      : ${e.error}');
+          // debugPrint('STATUS     : ${e.response?.statusCode}');
+
+          final statusCode = e.response?.statusCode;
+
+          if (statusCode == 401) {
+            debugPrint('ON ERROR 401');
+            _handlerSessionExpired(tokenStorage);
+            return;
+          }
+
           final message = _parseDioError(e);
 
           // // Tampilkan snackbar error global (opsional, bisa dimatikan)
@@ -221,6 +259,35 @@ class DioClient {
     } on DioException catch (e) {
       throw e.error ?? e;
     }
+  }
+
+  // ================= HANDLER SESSION EXPIRED =================
+  Future<void> _handlerSessionExpired(TokenStorage tokenStorage) async {
+    return _dialogService.showError(
+      'Sesi Expired',
+      'Sesi Anda telah berakhir. Silakan login kembali.',
+      titleButton1: 'Login',
+      onPressed1: () {
+        GetStorage().remove('noInvoice');
+        GetStorage().remove('user');
+        GetStorage().remove('city');
+        GetStorage().remove('colorRit');
+        GetStorage().remove('tanggalRit');
+        GetStorage().remove('isRitToday');
+        GetStorage().remove('isAcceptRIT');
+        GetStorage().remove('isTakeToTheRoad');
+        GetStorage().remove('status_driver');
+        GetStorage().remove('status_checker2');
+        GetStorage().remove('buttonRIT');
+        GetStorage().remove('buttonEndingDriver');
+        GetStorage().remove('resetDate');
+        GetStorage().remove('routeRit');
+        GetStorage().remove('buttonINV');
+        AppRole.logout();
+        tokenStorage.clear();
+        Get.offAllNamed(Routes.LOGIN);
+      },
+    );
   }
 
   /// ================= TEST DIO =================

@@ -10,8 +10,13 @@ import '../features/rit_information/domain/usecases/rit_usecase.dart';
 import '../features/scan_product/domain/usecases/scan_product_usecase.dart';
 import '../modules/domain/usecases/app/app_usecase.dart';
 import '../modules/domain/usecases/auth/auth_usecase.dart';
+import '../modules/domain/usecases/collector/collector_usecase.dart';
+import '../modules/domain/usecases/driver/driver_usecase.dart';
 import '../modules/domain/usecases/master/master_usecase.dart';
+import '../modules/domain/usecases/retur/retur_usecase.dart';
 import '../modules/domain/usecases/rit/rit_usecase.dart';
+import '../modules/domain/usecases/scan/scan_usecase.dart';
+import '../modules/domain/usecases/transactions/transaction_usecase.dart';
 import '../modules/domain/usecases/users/user_usercase.dart';
 
 void injectionUsecase() {
@@ -98,7 +103,38 @@ void injectionUsecase() {
   Get.lazyPut<RitNewUseCase>(() => RitNewUseCase(Get.find()), fenix: true);
 
   // ---------------------------------------------------------
-  // FILTER USECASE
+  // TRANSACTION USECASE
+  // ---------------------------------------------------------
+  Get.lazyPut<TransactionUseCase>(
+    () => TransactionUseCase(Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // SCAN USECASE
+  // ---------------------------------------------------------
+  Get.lazyPut<ScanUseCase>(() => ScanUseCase(Get.find()), fenix: true);
+
+  // ---------------------------------------------------------
+  // RETUR USECASE
+  // ---------------------------------------------------------
+  Get.lazyPut<ReturUseCase>(() => ReturUseCase(Get.find()), fenix: true);
+
+  // ---------------------------------------------------------
+  // DRIVER USECASE
+  // ---------------------------------------------------------
+  Get.lazyPut<DriverUseCase>(() => DriverUseCase(Get.find()), fenix: true);
+
+  // ---------------------------------------------------------
+  // COLLECTOR USECASE
+  // ---------------------------------------------------------
+  Get.lazyPut<CollectorUseCase>(
+    () => CollectorUseCase(Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // MASTER/FILTER USECASE
   // ---------------------------------------------------------
   Get.lazyPut<MasterUseCase>(() => MasterUseCase(Get.find()), fenix: true);
 }

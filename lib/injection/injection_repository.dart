@@ -18,8 +18,13 @@ import '../features/scan_product/data/repositories/scan_product_repository_impl.
 import '../features/scan_product/domain/repositories/scan_product_repository.dart';
 import '../modules/data/repositories/app/app_repository_impl.dart';
 import '../modules/data/repositories/auth/auth_repository_impl.dart';
+import '../modules/data/repositories/collector/collector_repository_impl.dart';
+import '../modules/data/repositories/driver/driver_repository_impl.dart';
 import '../modules/data/repositories/master/master_repository_impl.dart';
+import '../modules/data/repositories/retur/retur_repository_impl.dart';
 import '../modules/data/repositories/rit/rit_repository_impl.dart';
+import '../modules/data/repositories/scan/scan_repository_impl.dart';
+import '../modules/data/repositories/transactions/transaction_repository_impl.dart';
 import '../modules/data/repositories/users/user_repository_impl.dart';
 
 void injectionRepository() {
@@ -117,6 +122,46 @@ void injectionRepository() {
   // ---------------------------------------------------------
   Get.lazyPut<RitNewRepository>(
     () => RitNewRepositoryImpl(Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // TRANSACTION REPOSITORY
+  // ---------------------------------------------------------
+  Get.lazyPut<TransactionRepository>(
+    () => TransactionRepositoryImpl(Get.find(), Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // SCAN REPOSITORY
+  // ---------------------------------------------------------
+  Get.lazyPut<ScanRepository>(
+    () => ScanRepositoryImpl(Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // RETUR REPOSITORY
+  // ---------------------------------------------------------
+  Get.lazyPut<ReturRepository>(
+    () => ReturRepositoryImpl(Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // DRIVER REPOSITORY
+  // ---------------------------------------------------------
+  Get.lazyPut<DriverRepository>(
+    () => DriverRepositoryImpl(Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // COLLECTOR REPOSITORY
+  // ---------------------------------------------------------
+  Get.lazyPut<CollectorRepository>(
+    () => CollectorRepositoryImpl(Get.find(), Get.find()),
     fenix: true,
   );
 

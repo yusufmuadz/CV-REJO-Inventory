@@ -54,9 +54,15 @@ class ScanRemoteDataSourceImpl implements ScanRemoteDataSource {
 
     final role = _getSaveQtyRole(param);
 
+    String apiEndpoint = ApiEndpoints.saveQty(role);
+
+    if (param.role == 'deliver') {
+      apiEndpoint = ApiEndpoints.saveQtyDriver;
+    }
+
     return apiRequest.execute<ResponseModelPostItemProduct>(
       request: () {
-        return dioClient.post(ApiEndpoints.saveQty(role), data: formData);
+        return dioClient.post(apiEndpoint, data: formData);
       },
       parser: (data) => ResponseModelPostItemProduct.fromMap(data),
     );
@@ -66,10 +72,6 @@ class ScanRemoteDataSourceImpl implements ScanRemoteDataSource {
   String _getSaveQtyRole(ParamsPostProduct params) {
     if (params.role == 'loader' && params.statusChecker2 != 'completed') {
       return 'check2';
-    }
-
-    if (params.role == 'deliver') {
-      return 'deliverynew';
     }
 
     return params.role!;

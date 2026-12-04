@@ -38,6 +38,9 @@ class InitialBinding extends Bindings {
       return TokenStorage(Get.find<FlutterSecureStorage>());
     }, fenix: true);
 
+    // Register DialogService
+    Get.lazyPut<DialogService>(() => DialogService(), fenix: true);
+
     // Jika pakai DIO
     Get.lazyPut<DioClient>(
       () => DioClient(Get.find<TokenStorage>()),
@@ -56,8 +59,6 @@ class InitialBinding extends Bindings {
       fenix: true,
     );
 
-    // Register DialogService
-    Get.lazyPut<DialogService>(() => DialogService(), fenix: true);
     Get.lazyPut<ContactService>(() => ContactService(), fenix: true);
     Get.lazyPut<SessionManager>(() => SessionManager(), fenix: true);
 

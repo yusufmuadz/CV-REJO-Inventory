@@ -3,6 +3,7 @@ import 'package:cv_rejo/features/home/presentation/controllers/home_retur_contro
 import 'package:get/get.dart';
 
 import '../../../../core/services/cache_service.dart';
+import '../../../../modules/domain/usecases/app/app_usecase.dart';
 import '../../../ending_order/domain/usecases/ending_order_usecase.dart';
 import '../../../list_order/domain/usecases/list_order_usecase.dart';
 import '../../../rit_information/domain/usecases/rit_usecase.dart';
@@ -22,7 +23,10 @@ class HomeBinding extends Bindings {
     Get.lazyPut<CacheService>(() => CacheService());
 
     Get.lazyPut<HomeController>(
-      () => HomeController(homeUseCase: Get.find<GetHomeUseCase>()),
+      () => HomeController(
+        homeUseCase: Get.find<GetHomeUseCase>(),
+        appUseCase: Get.find<AppUseCase>(),
+      ),
     );
 
     Get.lazyPut<HomePageController>(() => HomePageController());

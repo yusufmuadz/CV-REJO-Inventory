@@ -1,6 +1,5 @@
 import 'package:cv_rejo/core/middlewares/app_role.dart';
 import 'package:cv_rejo/features/home/domain/usecases/get_home_usecase.dart';
-import 'package:cv_rejo/features/list_order/presentation/controllers/list_order_controller.dart';
 import 'package:cv_rejo/routes/app_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -9,6 +8,7 @@ import 'package:get_storage/get_storage.dart';
 import '../../../../core/services/cache_service.dart';
 import '../../../../core/services/dialog_service.dart';
 import '../../../../core/services/route_stack_service.dart';
+import '../../../../modules/domain/usecases/app/app_usecase.dart';
 import 'home_bbm_controller.dart';
 import 'home_collector_controller.dart';
 import 'home_page_controller.dart';
@@ -21,15 +21,16 @@ import 'home_transactions_controller.dart';
 
 class HomeController extends GetxController with WidgetsBindingObserver {
   final GetHomeUseCase homeUseCase;
+  final AppUseCase appUseCase;
 
-  HomeController({required this.homeUseCase});
+  HomeController({required this.homeUseCase, required this.appUseCase});
 
   final isLoading = false.obs;
 
   final dialogService = Get.find<DialogService>();
   final cacheService = Get.find<CacheService>();
   final pageController = PageController(initialPage: 0);
-  final indexPage = 0.obs;
+  final tabIndex = 0.obs;
   late GlobalKey<ScaffoldState> scaffoldKey;
 
   late final RouteStackService routeStackService;
@@ -43,11 +44,7 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   final notaRoute = ''.obs;
   final isRitToday = false.obs;
 
-  final tabIndex = 0.obs;
-
   final cacheSize = '0 B'.obs;
-
-  late final ListOrderController listOrderController;
 
   final isKeyboardOpen = false.obs;
 

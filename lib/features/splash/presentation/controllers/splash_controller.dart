@@ -89,6 +89,7 @@ class SplashController extends GetxController {
 
         case ErrorResult(:final message):
           if (Get.isDialogOpen == true) Get.back();
+          loadStateEnum.value = LoadStateEnum.error;
           dialogService.showError(
             'Failed',
             message,

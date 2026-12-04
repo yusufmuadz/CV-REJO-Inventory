@@ -18,8 +18,13 @@ import '../features/scan_product/data/datasource/scan_product_remote_datasource.
 import '../features/scan_product/data/datasource/scan_product_remote_datasource_impl.dart';
 import '../modules/data/datasource/app/app_datasource_impl.dart';
 import '../modules/data/datasource/auth/auth_datasource_impl.dart';
+import '../modules/data/datasource/collector/collector_datasource_impl.dart';
+import '../modules/data/datasource/driver/driver_datasource_impl.dart';
 import '../modules/data/datasource/master/master_datasource_impl.dart';
+import '../modules/data/datasource/retur/retur_datasource_impl.dart';
 import '../modules/data/datasource/rit/rit_datasource_impl.dart';
+import '../modules/data/datasource/scan/scan_datasource_impl.dart';
+import '../modules/data/datasource/transaction/transaction_datasource_impl.dart';
 import '../modules/data/datasource/user/user_datasource_impl.dart';
 
 void injectionDataSource() {
@@ -122,6 +127,46 @@ void injectionDataSource() {
   // ---------------------------------------------------------
   Get.lazyPut<RitNewRemoteDataSource>(
     () => RitNewRemoteDataSourceImpl(Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // TRANSACTION DATASOURCE
+  // ---------------------------------------------------------
+  Get.lazyPut<TransactionRemoteDataSource>(
+    () => TransactionRemoteDataSourceImpl(Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // SCAN DATASOURCE
+  // ---------------------------------------------------------
+  Get.lazyPut<ScanRemoteDataSource>(
+    () => ScanRemoteDataSourceImpl(Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // RETUR DATASOURCE
+  // ---------------------------------------------------------
+  Get.lazyPut<ReturRemoteDataSource>(
+    () => ReturRemoteDataSourceImpl(Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // DRIVER DATASOURCE
+  // ---------------------------------------------------------
+  Get.lazyPut<DriverRemoteDataSource>(
+    () => DriverRemoteDataSourceImpl(Get.find(), Get.find()),
+    fenix: true,
+  );
+
+  // ---------------------------------------------------------
+  // COLLECTOR DATASOURCE
+  // ---------------------------------------------------------
+  Get.lazyPut<CollectorRemoteDataSource>(
+    () => CollectorRemoteDataSourceImpl(Get.find(), Get.find()),
     fenix: true,
   );
 
