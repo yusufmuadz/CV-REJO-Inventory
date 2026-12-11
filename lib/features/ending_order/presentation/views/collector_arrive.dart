@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:camera/camera.dart';
 
+import '../../../../core/middlewares/app_role.dart';
 import '../../../../core/theme/text_styles.dart';
 import '../../../../shared/text_field/textfield_shared.dart';
 import '../../../../shared/images/custom_image.dart';
@@ -17,26 +18,33 @@ class CollectorArrive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(
-      () => ListView(
+    return Obx(() {
+      final statusArrive = controller.collectorStatusProcess.value.statusArrive;
+      final statusButton = controller.statusButton.value;
+
+      bool isFirstContent =
+          statusArrive == false || statusButton == EnumButtonEndingOrder.savePO;
+      bool isSecondContent =
+          statusArrive == true ||
+          statusButton == EnumButtonEndingOrder.saveCollectorInv;
+
+      if (AppRole.isDriver) {
+        isFirstContent =
+            controller.driverStatusProcessModel.value.statusArrive == false ||
+            controller.statusButton.value == EnumButtonEndingOrder.savePO;
+        isSecondContent =
+            controller.driverStatusProcessModel.value.statusArrive == true ||
+            controller.statusButton.value == EnumButtonEndingOrder.saveDriverPO;
+      }
+
+      return ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Visibility(
-            visible:
-                controller.collectorStatusProcess.value.statusArrive == false ||
-                controller.statusButton.value == EnumButtonEndingOrder.savePO,
-            child: _buildFirstContent(),
-          ),
-          Visibility(
-            visible:
-                controller.collectorStatusProcess.value.statusArrive == true ||
-                controller.statusButton.value ==
-                    EnumButtonEndingOrder.saveCollectorInv,
-            child: _buildSecondContent(),
-          ),
+          Visibility(visible: isFirstContent, child: _buildFirstContent()),
+          Visibility(visible: isSecondContent, child: _buildSecondContent()),
         ],
-      ),
-    );
+      );
+    });
   }
 
   Widget _buildFirstContent() {

@@ -70,6 +70,8 @@ class HomeProfileController extends GetxController {
         GetStorage().remove('resetDate');
         GetStorage().remove('routeRit');
         GetStorage().remove('buttonINV');
+        GetStorage().remove('notaRoute');
+        GetStorage().remove('ritAdaPenagihan');
         AppRole.logout();
         _tokenStorage.clear();
         masterController.tabIndex.value = 0;

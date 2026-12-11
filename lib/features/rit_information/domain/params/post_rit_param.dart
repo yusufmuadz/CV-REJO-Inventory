@@ -2,6 +2,7 @@ import 'package:camera/camera.dart';
 
 class ParamsRit {
   final bool isArriveOffice;
+  final bool? isRitAdaPenagihan;
   final String? recipient;
   final String rit;
   final String? routeRit;
@@ -26,6 +27,7 @@ class ParamsRit {
 
   ParamsRit({
     required this.isArriveOffice,
+    this.isRitAdaPenagihan,
     this.recipient,
     required this.rit,
     required this.dateRit,

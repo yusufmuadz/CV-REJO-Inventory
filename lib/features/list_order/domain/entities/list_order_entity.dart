@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../data/models/courier_model.dart';
 import '../../data/models/date_model.dart';
 import '../../data/models/status_model.dart';
+import '../../data/models/transaction_penagihan_model.dart';
 
 class OrderEntity {
   final String invoice;
@@ -31,6 +32,7 @@ class OrderEntity {
   final String? totalPiutang;
   final String? sisaPiutang;
   final String? tanggalTransaksi;
+  TransactionPengihanModel? transaksiPenagihan;
   RxInt number = 0.obs;
   bool isSelected;
   bool isChecked;
@@ -62,6 +64,7 @@ class OrderEntity {
     this.sisaPiutang,
     this.tanggalTransaksi,
     this.statusTagihan,
+    this.transaksiPenagihan,
     required this.number,
     this.isSelected = false,
     this.isChecked = false,
@@ -104,6 +107,9 @@ class OrderEntity {
       isSelected: json['isSelected'] ?? false,
       urutan: json['urutan'],
       statusTagihan: json['status_tagihan'] ?? '-',
+      transaksiPenagihan: json['collector'] == null
+          ? null
+          : TransactionPengihanModel.fromJson(json['collector']),
       number: 0.obs,
     );
   }

@@ -1,16 +1,18 @@
-
 class EndingOrderEntity {
-  final String? totalPO;
+  final String? totalPoPendingCheck2;
+  final String? totalPoPendingLoader;
   final List<dynamic>? list;
 
   const EndingOrderEntity({
-    this.totalPO,
+    this.totalPoPendingCheck2,
+    this.totalPoPendingLoader,
     this.list,
   });
 
   factory EndingOrderEntity.fromJson(Map<String, dynamic> json) {
     return EndingOrderEntity(
-      totalPO: json['totalPO'],
+      totalPoPendingCheck2: json['totalPoPendingCheck2'],
+      totalPoPendingLoader: json['totalPoPendingLoader'],
       list: [],
     );
   }

@@ -236,6 +236,8 @@ class HomeController extends GetxController with WidgetsBindingObserver {
       GetStorage().remove('isAcceptRIT');
       GetStorage().remove('buttonRIT');
       GetStorage().remove('buttonINV');
+      GetStorage().remove('buttonEndingDriver');
+      GetStorage().remove('ritAdaPenagihan');
 
       GetStorage().write('isRitToday', ritToday);
 

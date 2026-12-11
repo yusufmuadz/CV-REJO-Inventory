@@ -173,7 +173,7 @@ class ListRitView extends StatelessWidget {
                                 !controller.isSisipan.value &&
                                 !controller.isChangeDriver.value,
                             child: _buildPoBerjalan(
-                              totalOnProgressPO: totalOnProgressPO,
+                              totalOnProgressPO: totalOnProgressPO, 
                             ),
                           ),
                         ],

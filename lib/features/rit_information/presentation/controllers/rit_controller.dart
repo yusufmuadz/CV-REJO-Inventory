@@ -54,6 +54,7 @@ class RitController extends GetxController {
   final tanggalRit = ''.obs;
   final routeRit = ''.obs;
   final notaRoute = ''.obs;
+  final isRitAdaPenagihan = false.obs;
   final isRitToday = false.obs;
   final isAcceptRIT = false.obs;
   final isSisipan = false.obs;
@@ -132,6 +133,7 @@ class RitController extends GetxController {
       tanggalRit.value = args['tanggalRit'] ?? '';
       routeRit.value = args['routeRit'] ?? '';
       notaRoute.value = args['notaRoute'] ?? '';
+      isRitAdaPenagihan.value = args['status_rit_ada_tagihan'] ?? false;
       routeFrom.value = args['routeFrom'] ?? '';
       isRitToday.value = args['isRitToday'] ?? false;
       isSisipan.value = args['isSisipan'] ?? false;
@@ -142,6 +144,13 @@ class RitController extends GetxController {
     String? getButtonInv = GetStorage().read('buttonINV');
 
     final getRIT = GetStorage().read('city');
+    final getRitAdaPenagihan = GetStorage().read('ritAdaPenagihan');
+
+    if (getRitAdaPenagihan != null) {
+      isRitAdaPenagihan.value = getRitAdaPenagihan;
+    }
+
+    debugPrint('isRitAdaPenagihan => ${isRitAdaPenagihan.value}');
 
     // if (getRIT == null && getButtonRIT == null) {
     // }
@@ -217,6 +226,7 @@ class RitController extends GetxController {
     routeRit.value = GetStorage().read('routeRit') ?? '';
     notaRoute.value = GetStorage().read('notaRoute') ?? '';
     isRitToday.value = GetStorage().read('isRitToday') ?? false;
+    isRitAdaPenagihan.value = GetStorage().read('ritAdaPenagihan') ?? false;
 
     // if (GetStorage().read('city') == null && getButtonRIT != null) {
     //   buttonRIT.value = EnumButtonRIT.acceptRIT;
@@ -256,6 +266,7 @@ class RitController extends GetxController {
     GetStorage().write('isRitToday', isRitToday.value);
     GetStorage().write('routeRit', routeRit.value);
     GetStorage().write('notaRoute', notaRoute.value);
+    GetStorage().write('ritAdaPenagihan', isRitAdaPenagihan.value);
     isAcceptRIT.value = true;
 
     // buttonRIT.value = EnumButtonRIT.buttonTakeOff;
@@ -361,6 +372,7 @@ class RitController extends GetxController {
 
   Future<void> saveOrder() async {
     if (isLoading.value) return;
+    debugPrint('${isRitAdaPenagihan.value}');
 
     if (_getEmptyInputErrorMessage() != null) {
       dialogService.showErrorSnackbar(
@@ -380,9 +392,12 @@ class RitController extends GetxController {
 
       bool isArriveOffice = buttonRIT.value == EnumButtonRIT.buttonSaveDoc;
 
-      if (AppRole.isCollector) {
-        isArriveOffice =
-            invController.buttonINV.value == EnumButtonInv.buttonSaveDoc;
+      if (AppRole.isCollector ||
+          (AppRole.isDriver && isRitAdaPenagihan.value)) {
+        if (AppRole.isCollector) {
+          isArriveOffice =
+              invController.buttonINV.value == EnumButtonInv.buttonSaveDoc;
+        }
 
         final position = await locationService.getLatestLocationLightweight();
 
@@ -410,6 +425,7 @@ class RitController extends GetxController {
           lat: lat,
           long: long,
           km: kmController.text,
+          isRitAdaPenagihan: isRitAdaPenagihan.value,
           kmImage: mediaFileListKM.isEmpty ? XFile('') : mediaFileListKM[0],
           tankTruckImage: mediaFileListTangki.isEmpty
               ? XFile('')
@@ -500,8 +516,14 @@ class RitController extends GetxController {
           dialogService.showError(
             'Failed',
             message,
-            titleButton1: 'Ulangi',
+            singleButton: false,
+            titleButton1: 'Kembali',
+            titleButton2: 'Ulangi',
+            color2: const Color(0xFF2ED471),
             onPressed1: () {
+              if (Get.isDialogOpen == true) Get.back();
+            },
+            onPressed2: () {
               if (Get.isDialogOpen == true) Get.back();
               saveOrder();
             },
@@ -512,9 +534,14 @@ class RitController extends GetxController {
       dialogService.showError(
         'Failed',
         '$e',
-        barrierDismissible: true,
-        titleButton1: 'Ulangi',
+        singleButton: false,
+        titleButton1: 'Kembali',
+        titleButton2: 'Ulangi',
+        color2: const Color(0xFF2ED471),
         onPressed1: () {
+          if (Get.isDialogOpen == true) Get.back();
+        },
+        onPressed2: () {
           if (Get.isDialogOpen == true) Get.back();
           saveOrder();
         },
@@ -630,9 +657,14 @@ class RitController extends GetxController {
           dialogService.showError(
             'Failed',
             message,
-            barrierDismissible: true,
-            titleButton1: 'Ulangi',
+            singleButton: false,
+            titleButton1: 'Kembali',
+            titleButton2: 'Ulangi',
+            color2: const Color(0xFF2ED471),
             onPressed1: () {
+              if (Get.isDialogOpen == true) Get.back();
+            },
+            onPressed2: () {
               if (Get.isDialogOpen == true) Get.back();
               saveHandoverCollector();
             },
@@ -643,9 +675,14 @@ class RitController extends GetxController {
       dialogService.showError(
         'Failed',
         '$e',
-        barrierDismissible: true,
-        titleButton1: 'Ulangi',
+        singleButton: false,
+        titleButton1: 'Kembali',
+        titleButton2: 'Ulangi',
+        color2: const Color(0xFF2ED471),
         onPressed1: () {
+          if (Get.isDialogOpen == true) Get.back();
+        },
+        onPressed2: () {
           if (Get.isDialogOpen == true) Get.back();
           saveHandoverCollector();
         },
@@ -880,6 +917,7 @@ class RitController extends GetxController {
     GetStorage().remove('buttonEndingDriver');
     GetStorage().remove('routeRit');
     GetStorage().remove('notaRoute');
+    GetStorage().remove('ritAdaPenagihan');
 
     buttonRIT.value = EnumButtonRIT.acceptRIT;
 

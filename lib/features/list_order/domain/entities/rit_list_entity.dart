@@ -19,6 +19,7 @@ class RitListEntity {
   final String? namaArmada;
   final bool? ritBerangkat;
   final bool? ritPulang;
+  final bool? statusRitAdaTagihan;
   final List<String> route;
   final List<String> pengurut;
 
@@ -45,6 +46,7 @@ class RitListEntity {
     this.nopolArmada,
     this.ritBerangkat,
     this.ritPulang,
+    this.statusRitAdaTagihan,
   });
 
   factory RitListEntity.fromJson(Map<String, dynamic> json) {
@@ -66,6 +68,7 @@ class RitListEntity {
       poDoneLoader: json['po_done_loader'] ?? '-',
       poPendingDelivery: json['po_pending_delivery'] ?? '-',
       poDoneDelivery: json['po_done_delivery'] ?? '-',
+      statusRitAdaTagihan: json['status_rit_ada_tagihan'] ?? false,
       driverName: isExternal
           ? json['driver_external'] ?? '-'
           : json['driver_assigned'] ?? '-',

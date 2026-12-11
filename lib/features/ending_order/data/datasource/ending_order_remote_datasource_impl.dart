@@ -357,6 +357,10 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
 
       String apiUrl = ApiEndpoints.arriveFirstCustomer;
 
+      if (params.isDriverCollector == true) {
+        apiUrl = ApiEndpoints.arriveFirstCustomerDriverCollector;
+      }
+
       debugPrint(apiUrl);
       debugPrint(formData.fields.toString());
       debugPrint(formData.files.toString());
@@ -487,7 +491,9 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
       // throw ServerException(message: 'Test Post', statusCode: 500);
 
       final response = await dioClient.post(
-        ApiEndpoints.paymentCollector,
+        AppRole.isDriver
+            ? ApiEndpoints.driverPaymentCollector
+            : ApiEndpoints.paymentCollector,
         data: formData,
       );
 

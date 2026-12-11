@@ -26,7 +26,8 @@ class EndingOrderRepositoryImpl implements EndingOrderRepository {
       final response = await dataSource.postEndingOrder(params);
 
       if (response.error == null) {
-        String totalPo = '-1';
+        String totalPoPendingCheck2 = '-1';
+        String totalPoPendingLoader = '-1';
 
         if (AppRole.isChecker2 && params.statusChecker2 != 'completed') {
           final rit = GetStorage().read('city');
@@ -43,7 +44,8 @@ class EndingOrderRepositoryImpl implements EndingOrderRepository {
             final dataTransaction = data.transaction;
 
             if (dataTransaction != null) {
-              totalPo = dataTransaction.first.poPendingCheck2;
+              totalPoPendingCheck2 = dataTransaction.first.poPendingCheck2;
+              totalPoPendingLoader = dataTransaction.first.poPendingLoader;
               // totalPo = dataTransaction.first.poPendingDelivery;
             }
           }
@@ -53,7 +55,8 @@ class EndingOrderRepositoryImpl implements EndingOrderRepository {
 
         return Success(
           EndingOrderEntity(
-            totalPO: totalPo, // totalPO: '0',
+            totalPoPendingCheck2: totalPoPendingCheck2, // totalPO: '0',
+            totalPoPendingLoader: totalPoPendingLoader,
             list: [],
           ),
           '',
@@ -136,7 +139,7 @@ class EndingOrderRepositoryImpl implements EndingOrderRepository {
 
       // 3. Jika semua berhasil
       return Success(
-        EndingOrderEntity(totalPO: '0', list: []),
+        EndingOrderEntity(totalPoPendingCheck2: '0', list: []),
         '', // Pertimbangkan untuk mengisi pesan sukses yang bermakna, atau null jika tidak perlu
       );
     } catch (e) {

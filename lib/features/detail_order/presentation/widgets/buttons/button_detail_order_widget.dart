@@ -37,7 +37,8 @@ class ButtonDetailOrderWidget {
         AppRole.isCollector ||
         controller.isDriverCollector.value) {
       if (controller.statusDriver.value == 'completed' &&
-          !controller.isDriverCollector.value) {
+          !controller.isDriverCollector.value &&
+          !controller.isPenagihanDriver.value) {
         title1 = 'Berangkat';
         title2 = 'Sampai';
         color1 = const Color(0xFFd5914d);
@@ -104,6 +105,7 @@ class ButtonDetailOrderWidget {
             'id_piutang': controller.idPiutang.value,
             'no_route': controller.noRoute.value,
             'nota_route': controller.notaRoute.value,
+            'isSjDriverCollector': controller.isSjDriverCollector.value,
             if (controller.orderDetail.value.driverStatusProcess != null)
               'driverStatusProcessModel':
                   controller.orderDetail.value.driverStatusProcess

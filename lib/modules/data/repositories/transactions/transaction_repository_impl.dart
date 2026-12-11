@@ -121,7 +121,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
     final result = await request.execute(
       request: () => dataSource.endTransactions(params),
       mapper: (response) {
-        return EndingOrderEntity(totalPO: '-1', list: []);
+        return EndingOrderEntity(totalPoPendingCheck2: '-1', list: []);
       },
     );
 
@@ -133,7 +133,7 @@ class TransactionRepositoryImpl implements TransactionRepository {
       final totalPO = await _getTotalPOChecker2();
 
       return Success(
-        EndingOrderEntity(totalPO: totalPO, list: entity.list),
+        EndingOrderEntity(totalPoPendingCheck2: totalPO, list: entity.list),
         '',
       );
     }

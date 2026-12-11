@@ -51,6 +51,8 @@ class ApiEndpoints {
   static const String saveQtyDriver = "deliverynew/scan1";
   static const String takeItTransactionDriver = "deliverynew/claiminvoice";
   static const String saveDataDriver = "deliverynew/reporttruck1";
+  static const String saveDataDriverPenagihan =
+      "deliverynew/reportTruckWithCollector";
   static const String trouble = "deliverynew/trouble";
   static const String finishScanOrder = "deliverynew/finishscan";
   static const String arriveFirstCustomer = "deliverynew/delivery";
@@ -58,9 +60,15 @@ class ApiEndpoints {
   static const String arriveHandoverCustomer = "deliverynew/confirmdelivery";
   static const String arrivePaymentCustomer = "deliverynew/payment";
   static const String arriveAtOffice = "deliverynew/handover";
+  static const String arriveAtOfficeDriverCollector =
+      "deliverynew/handoverWithCollector";
   static const String isiBbm = "deliverynew/gasstation";
   static const String getPaymentMethod = "bayar/listjenisbayar";
   static const String changeDriver = "switchdelivery/switchover";
+  static const String driverPaymentCollector =
+      "deliverynew/paymentForCollector";
+  static const String arriveFirstCustomerDriverCollector =
+      "deliverynew/arriveWithCollector";
 
   // COLLECTOR TRANSACTION
   static const String getRouteCollector = "kolektor/listpenugasan";

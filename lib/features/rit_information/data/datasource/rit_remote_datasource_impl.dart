@@ -82,6 +82,8 @@ class RitRemoteDataSourceImpl implements RitRemoteDataSource {
           'rit': params.rit,
           'tanggal_rit': date,
           'km': params.km,
+          if (params.isRitAdaPenagihan == true) 'lat': params.lat,
+          if (params.isRitAdaPenagihan == true) 'long': params.long,
           'foto_km': await params.kmImage.multipart,
           'foto_truck_depan': await MultipartHelper.fromNullableXFile(
             params.frontTruckImage,
@@ -119,13 +121,14 @@ class RitRemoteDataSourceImpl implements RitRemoteDataSource {
         });
       }
 
-      debugPrint(formData.fields.toString());
-      debugPrint(formData.files.toString());
-
       String apiUrl = ApiEndpoints.saveDataDriver;
 
       if (AppRole.isCollector) {
         apiUrl = ApiEndpoints.saveDataCollector;
+      }
+
+      if (AppRole.isDriver && params.isRitAdaPenagihan == true) {
+        apiUrl = ApiEndpoints.saveDataDriverPenagihan;
       }
 
       if (params.isArriveOffice == true) {
@@ -134,7 +137,17 @@ class RitRemoteDataSourceImpl implements RitRemoteDataSource {
         if (AppRole.isCollector) {
           apiUrl = ApiEndpoints.arriveAtOfficeCollector;
         }
+
+        if (AppRole.isDriver && params.isRitAdaPenagihan == true) {
+          apiUrl = ApiEndpoints.arriveAtOfficeDriverCollector;
+        }
       }
+
+      // debugPrint(apiUrl);
+      // debugPrint('isRitAdaPenagihan => ${params.isRitAdaPenagihan}');
+      // debugPrint('isArriveOffice => ${params.isArriveOffice}');
+      debugPrint(formData.fields.toString());
+      debugPrint(formData.files.toString());
 
       // throw ServerException(message: 'Test Post', statusCode: 500);
 

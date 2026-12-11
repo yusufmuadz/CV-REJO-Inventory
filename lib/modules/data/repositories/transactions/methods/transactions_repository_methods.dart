@@ -50,7 +50,10 @@ extension TransactionsRepositoryMethods on TransactionRepositoryImpl {
       }
 
       // 4. Semua proses berhasil
-      return Success(EndingOrderEntity(totalPO: '0', list: []), '');
+      return Success(
+        EndingOrderEntity(totalPoPendingCheck2: '0', list: []),
+        '',
+      );
     } catch (e) {
       return ErrorResult(message: e.toString());
     }

@@ -39,7 +39,7 @@ class EndingOrderView extends GetView<EndingOrderController> {
             return const LoadingView();
           }
 
-          if (AppRole.isCollector || controller.isDriverCollector.value) {
+          if (AppRole.isCollector || controller.isSjDriverCollector.value) {
             return CollectorArrive(controller: controller);
           }
 
@@ -78,7 +78,7 @@ class EndingOrderView extends GetView<EndingOrderController> {
           // }
 
           if (AppRole.isCollector ||
-              (AppRole.isDriver && controller.isDriverCollector.value)) {
+              (AppRole.isDriver && controller.isSjDriverCollector.value)) {
             if (controller.statusButton.value == EnumButtonEndingOrder.savePO) {
               return CustomButton.bottomBarStyle(child: _buildButtonSave());
             }
@@ -158,10 +158,12 @@ class EndingOrderView extends GetView<EndingOrderController> {
       color: const Color(0xFF2ED471),
       onPressed: () {
         if (controller.statusButton.value ==
-            EnumButtonEndingOrder.saveCollectorInv) {
+                EnumButtonEndingOrder.saveCollectorInv ||
+            controller.isSjDriverCollector.value) {
           controller.savePaymentCollector();
           return;
         }
+        debugPrint('FIRST ARRIVE');
         // controller.saveDummyCollector();
         // controller.resetInv();
         controller.saveArriveCollector();

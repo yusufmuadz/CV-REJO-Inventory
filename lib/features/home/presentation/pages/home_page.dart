@@ -88,8 +88,8 @@ class HomePage extends GetView<HomeController> {
         if (AppRole.isDriver) RitConstraint(controller: controller),
         if (AppRole.isDriver) TakeItOrderView(controller: controller),
         if (AppRole.isDriver) HomeBbmView(homeController: controller),
-        if (AppRole.isDriver)
-          HomeCollectorDriverView(homeController: controller),
+        // if (AppRole.isDriver)
+        //   HomeCollectorDriverView(homeController: controller),
         ProfileView(controller: controller),
       ],
     );

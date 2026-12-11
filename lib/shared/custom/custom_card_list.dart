@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:ionicons/ionicons.dart';
 
 import '../../core/theme/text_styles.dart';
+import '../../features/list_order/data/models/transaction_penagihan_model.dart';
 import '../../features/list_order/domain/entities/list_order_entity.dart';
 import '../../features/rit_information/presentation/controllers/enums/enum_rit.dart';
 import '../box/box_status.dart';
@@ -18,6 +19,8 @@ class CustomCardList extends StatelessWidget {
   final bool isHistory;
   final bool isTrackingDriver;
   final bool isSisipan;
+  final bool isAdaPenagihan;
+  final List<DataPiutang>? dataPiutang;
   final EnumButtonRIT? buttonRIT;
   final Function()? onTapMaps;
 
@@ -32,6 +35,8 @@ class CustomCardList extends StatelessWidget {
     this.isHistory = false,
     this.isTrackingDriver = false,
     this.isSisipan = false,
+    this.isAdaPenagihan = false,
+    this.dataPiutang,
     this.buttonRIT,
     this.onTapMaps,
   });
@@ -48,10 +53,6 @@ class CustomCardList extends StatelessWidget {
         orderEntity.number.value != 0 &&
         buttonRIT == EnumButtonRIT.buttonConfirmChangePO;
 
-    // if (isNumberShow) {
-    //   colorShow = Color(int.parse('0xFF$color')).withOpacity(0.6);
-    // }
-
     return InkWell(
       onTap: onTap,
       hoverColor: Colors.transparent,
@@ -63,14 +64,6 @@ class CustomCardList extends StatelessWidget {
           color: isNumberSorting ? Color(0xFFECFDF5) : Colors.white,
           borderRadius: BorderRadius.circular(9),
           border: Border.all(width: 2, color: colorShow),
-          // boxShadow: const [
-          //   BoxShadow(
-          //     color: Color.fromARGB(10, 0, 0, 0),
-          //     blurRadius: 2,
-          //     offset: Offset(0, 1),
-          //     spreadRadius: 0,
-          //   ),
-          // ],
         ),
         child: Stack(
           children: [
@@ -133,6 +126,21 @@ class CustomCardList extends StatelessWidget {
                   borderColor: const Color(0xFFF3E8FF),
                   iconColor: const Color(0xFFA855F7),
                   crossAxisAlignment: CrossAxisAlignment.start,
+                ),
+                Visibility(
+                  visible: isAdaPenagihan && dataPiutang?.isNotEmpty == true,
+                  child: Container(
+                    margin: const EdgeInsets.only(top: 14),
+                    child: _buildInfoIconText(
+                      label: 'PENAGIHAN',
+                      value: '${dataPiutang?.length} Belum Ada Penagihan',
+                      fontWeightValue: FontWeight.bold,
+                      bgColor: const Color(0xFFDCFCE7),
+                      borderColor: const Color(0xFF88EFAE),
+                      icon: CupertinoIcons.book,
+                      iconColor: const Color(0xFF22A854),
+                    ),
+                  ),
                 ),
                 Visibility(
                   visible: isHistory,

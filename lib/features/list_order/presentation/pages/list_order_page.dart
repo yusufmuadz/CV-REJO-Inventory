@@ -171,7 +171,8 @@ class ListOrderPage extends GetView<ListOrderController> {
   }
 
   Widget _buildButtonChangeRIT() {
-    if (controller.loadState.value == LoadState.initial) {
+    if (controller.loadState.value == LoadState.initial &&
+        controller.listRit.isEmpty) {
       return const SizedBox.shrink();
     }
 

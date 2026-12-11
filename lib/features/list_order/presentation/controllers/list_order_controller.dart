@@ -67,6 +67,7 @@ class ListOrderController extends GetxController {
   final colorRit = ''.obs;
   final tanggalRit = ''.obs;
   final getRouteRit = ''.obs;
+  final ritAdaPenagihan = false.obs;
   final totalPendingPoRITCheck2 = '0'.obs;
 
   final reasonPendingRITController = TextEditingController();
@@ -291,6 +292,7 @@ class ListOrderController extends GetxController {
       colorRit.value = item.color;
       tanggalRit.value = item.tanggalRit;
       getRouteRit.value = route;
+      ritAdaPenagihan.value = item.statusRitAdaTagihan ?? false;
       totalPendingPoRITCheck2.value = pendingPoRIT;
     }
 
@@ -342,6 +344,7 @@ class ListOrderController extends GetxController {
           'isRitToday': isRitToday.value,
           'routeRit': routeRit,
           'isSisipan': isSisipan.value,
+          'status_rit_ada_tagihan': ritAdaPenagihan.value,
         },
       );
       pageIndex.value = 0;
@@ -366,13 +369,7 @@ class ListOrderController extends GetxController {
     // listRit.clear();
   }
 
-  void takeItOrder({
-    String rit = '',
-    String clrRit = '',
-    String tglRit = '',
-    String routeRit = '',
-    String invoicePO = '',
-  }) async {
+  void takeItOrder() async {
     if (isLoading.value) return;
 
     if (pageIndex.value == 0 && isSelected.value.isEmpty) {
@@ -399,14 +396,19 @@ class ListOrderController extends GetxController {
         if (!resultTakRIT) return;
       }
 
-      if (rit.isEmpty || clrRit.isEmpty || tglRit.isEmpty || routeRit.isEmpty) {
-        rit = isSelected.value;
-        clrRit = colorRit.value;
-        tglRit = tanggalRit.value;
-        routeRit = getRouteRit.value;
-      }
+      // if (rit.isEmpty || clrRit.isEmpty || tglRit.isEmpty || routeRit.isEmpty) {
+      //   rit = isSelected.value;
+      //   clrRit = colorRit.value;
+      //   tglRit = tanggalRit.value;
+      //   routeRit = getRouteRit.value;
+      // }
 
-      takeItRIT(rit: rit, clrRit: clrRit, tglRit: tglRit, routeRit: routeRit);
+      takeItRIT(
+        rit: isSelected.value,
+        clrRit: colorRit.value,
+        tglRit: tanggalRit.value,
+        routeRit: getRouteRit.value,
+      );
       return;
     }
   }

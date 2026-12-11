@@ -43,6 +43,7 @@ class DetailOrderController extends GetxController {
   final isFromHistory = false.obs;
   final isTracking = false.obs;
   final isDriverCollector = false.obs;
+  final isSjDriverCollector = false.obs;
   final isSisipan = false.obs;
 
   final statusChecker2 = ''.obs;
@@ -70,6 +71,9 @@ class DetailOrderController extends GetxController {
   late final GetDetailOrderController getDetailOrderController;
   late final AddProductOrderController addProductOrderController;
   late final ListOrderController listOrderController;
+
+  // ========== DRIVER COLLECTOR ==========
+  final isPenagihanDriver = false.obs;
 
   // ========== COLLECTOR ==========
   final idDetail = ''.obs;
@@ -114,8 +118,12 @@ class DetailOrderController extends GetxController {
       doneByPO.value = args['done_by_po'] ?? '-';
       isTracking.value = args['isTracking'] ?? false;
       isDriverCollector.value = args['isDriverCollector'] ?? false;
+      isSjDriverCollector.value = args['isSjDriverCollector'] ?? false;
       isSisipan.value = args['isSisipan'] ?? false;
       // statusDriver.value = 'completed';
+
+      // ========== DRIVER COLLECTOR ==========
+      isPenagihanDriver.value = args['isPenagihanDriver'] ?? false;
 
       // ========== COLLECTOR ==========
       idDetail.value = args['id_detail'] ?? '';

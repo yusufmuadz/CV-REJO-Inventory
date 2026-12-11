@@ -138,31 +138,31 @@ class RitDialog {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 13),
-                        _buildDropdown(
-                          title: 'Status Retur',
-                          hint: 'Pilih Info Retur',
-                          selected: controller.selectedInfoRetur.value,
-                          onChanged: (value) {
-                            controller.selectedInfoRetur.value = value ?? '';
-                          },
-                          items: controller.infoReturList
-                              .map(
-                                (item) => DropdownMenuItem<String>(
-                                  value: item,
-                                  child: Text(
-                                    item,
-                                    style: GoogleFonts.hankenGrotesk(
-                                      color: Colors.black,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w400,
-                                      letterSpacing: 0.50,
-                                    ),
-                                  ),
-                                ),
-                              )
-                              .toList(),
-                        ),
-                        const SizedBox(height: 10),
+                        // _buildDropdown(
+                        //   title: 'Status Retur',
+                        //   hint: 'Pilih Info Retur',
+                        //   selected: controller.selectedInfoRetur.value,
+                        //   onChanged: (value) {
+                        //     controller.selectedInfoRetur.value = value ?? '';
+                        //   },
+                        //   items: controller.infoReturList
+                        //       .map(
+                        //         (item) => DropdownMenuItem<String>(
+                        //           value: item,
+                        //           child: Text(
+                        //             item,
+                        //             style: GoogleFonts.hankenGrotesk(
+                        //               color: Colors.black,
+                        //               fontSize: 15,
+                        //               fontWeight: FontWeight.w400,
+                        //               letterSpacing: 0.50,
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       )
+                        //       .toList(),
+                        // ),
+                        // const SizedBox(height: 10),
                         _buildRetur(
                           status: controller.selectedInfoRetur.value,
                           controller: controller,

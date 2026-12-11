@@ -38,6 +38,7 @@ class EndingOrderController extends GetxController {
   final isRitToday = false.obs;
 
   final isDriverCollector = false.obs;
+  final isSjDriverCollector = false.obs;
 
   final statusPaymentInv = true.obs;
 
@@ -119,6 +120,7 @@ class EndingOrderController extends GetxController {
       statusChecker2.value = args['status_checker2'] ?? '';
       statusDriver.value = args['status_driver'] ?? '';
       isDriverCollector.value = args['isDriverCollector'] ?? false;
+      isSjDriverCollector.value = args['isSjDriverCollector'] ?? false;
 
       // ========== DRIVER ==========
       driverStatusProcessModel.value =
@@ -150,17 +152,21 @@ class EndingOrderController extends GetxController {
         'collectorStatusProcess ${collectorStatusProcess.value.statusArrive}',
       );
 
-      if (AppRole.isCollector &&
+      if ((AppRole.isCollector || isDriverCollector.value) &&
           collectorStatusProcess.value.statusArrive == true) {
         statusButton.value = EnumButtonEndingOrder.saveCollectorInv;
       }
 
-      if (AppRole.isCollector &&
+      if ((AppRole.isCollector || isDriverCollector.value) &&
           statusButton.value == EnumButtonEndingOrder.saveCollectorInv) {
         collectorStatusProcess.value.statusArrive = true;
       }
 
       debugPrint('isDriverCollector $isDriverCollector');
+      debugPrint('idDetail ${idDetail.value}');
+      debugPrint('idPiutang ${idPiutang.value}');
+      debugPrint('noRoute ${noRoute.value}');
+      debugPrint('notaRoute ${notaRoute.value}');
 
       if (AppRole.isChecker2) {
         jenisArmada.value = args['jenisArmada'] ?? '';
@@ -216,7 +222,7 @@ class EndingOrderController extends GetxController {
       return;
     }
 
-    if (AppRole.isCollector) {
+    if (AppRole.isCollector || isDriverCollector.value) {
       if (Get.isRegistered<RitController>()) {
         ritController.afterEnding();
       }
@@ -298,6 +304,7 @@ class EndingOrderController extends GetxController {
           desc: fieldController.text,
           lat: lat,
           long: long,
+          isDriverCollector: isDriverCollector.value,
           driverExternal: extDriverName.text,
           mobilExternal: extNopolTransportion.text,
           images: mediaFileList,
@@ -315,7 +322,7 @@ class EndingOrderController extends GetxController {
             onPressed1: () {
               if (AppRole.isChecker2 &&
                   statusChecker2.value != 'completed' &&
-                  data.totalPO == '0') {
+                  data.totalPoPendingCheck2 == '0') {
                 debugPrint('==== CHECKER 2 => LOADER ====');
                 GetStorage().write('status_checker2', 'completed');
 
@@ -364,6 +371,23 @@ class EndingOrderController extends GetxController {
                         'isRitToday': isRitToday.value,
                       },
                     );
+                  }
+                  return;
+                }
+
+                if (AppRole.isChecker2 && data.totalPoPendingLoader == '0') {
+                  GetStorage().write('status_checker2', 'completed');
+                  GetStorage().remove('city');
+                  GetStorage().remove('colorRit');
+                  GetStorage().remove('tanggalRit');
+                  GetStorage().remove('noInvoice');
+
+                  listOrderController.homeController.getLocalRit();
+
+                  if (routeStackService.contains(Routes.HOME)) {
+                    Get.until((route) => route.settings.name == Routes.HOME);
+                  } else {
+                    Get.offAllNamed(Routes.HOME);
                   }
                   return;
                 }
@@ -611,6 +635,7 @@ class EndingOrderController extends GetxController {
           paymentMethod: selectedPaymentType.value,
           paymentNominal: fieldController.text.replaceAll(',', ''),
           statusChecker2: statusChecker2.value,
+          isDriverCollector: isDriverCollector.value,
           images: mediaFileList,
           imagesDriver: ImagesDriverModel(
             imagesTransportation: mediaFileList,

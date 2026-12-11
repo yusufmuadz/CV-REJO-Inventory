@@ -21,6 +21,7 @@ class ParamsEndingOrder {
   final String? mobilExternal;
   final String? jenisCancel;
   final String statusChecker2;
+  final bool? isDriverCollector;
   final List<XFile>? images;
   final List<XFile>? imagesAllItem;
   final List<XFile>? imagesTransportation;
@@ -48,6 +49,7 @@ class ParamsEndingOrder {
     this.driverExternal,
     this.mobilExternal,
     this.jenisCancel,
+    this.isDriverCollector,
     this.images,
     this.imagesAllItem,
     this.imagesTransportation,
