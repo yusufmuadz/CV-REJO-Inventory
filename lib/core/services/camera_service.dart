@@ -24,7 +24,7 @@ class CameraControllerService extends GetxController {
 
       cameraController = CameraController(
         cameras.first,
-        ResolutionPreset.low,
+        ResolutionPreset.medium,
         enableAudio: false,
       );
 
@@ -118,25 +118,57 @@ class CameraControllerService extends GetxController {
           ? img.copyResize(orientedImage, width: 1280)
           : orientedImage;
 
-      // Kompres menjadi JPEG quality 80
-      final compressedBytes = img.encodeJpg(resizedImage, quality: 70); // 90, 80, 70, 60
+      // ========== COMPRESS KE WEBP ==========
 
-      // Jika hasil kompresi lebih besar, gunakan file asli
+      // Kompres menjadi WebP quality 70
+      final compressedBytes = img.encodeWebP(resizedImage, quality: 70);
+
+      // Jika WebP lebih besar, gunakan original
       if (compressedBytes.length >= originalBytes.length) {
-        debugPrint('Menggunakan foto original karena lebih kecil.');
+        debugPrint('WebP lebih besar, menggunakan foto original.');
         return file.path;
       }
 
-      // Simpan hasil kompresi
-      final compressedFile = File('${file.path}.compressed.jpg');
+      // Simpan sebagai WebP
+      final compressedFile = File(
+        '${file.path.substring(0, file.path.lastIndexOf('.'))}.webp',
+      );
+
+      // ========== COMPRESS KE JPG ==========
+
+      // // Kompres menjadi JPEG quality 70
+      // final compressedBytes = img.encodeJpg(
+      //   resizedImage,
+      //   quality: 70,
+      // ); // 90, 80, 70, 60
+
+      // // Jika hasil kompresi lebih besar, gunakan file asli
+      // if (compressedBytes.length >= originalBytes.length) {
+      //   debugPrint('Menggunakan foto original karena lebih kecil.');
+      //   return file.path;
+      // }
+
+      // // Simpan hasil kompresi
+      // final compressedFile = File('${file.path}.compressed.jpg');
 
       await compressedFile.writeAsBytes(compressedBytes, flush: true);
+
+      // Hapus file original setelah kompresi berhasil
+      final originalFile = File(file.path);
+
+      if (await originalFile.exists()) {
+        await originalFile.delete();
+      }
 
       debugPrint(
         'Compressed Size: ${(compressedBytes.length / 1024).toStringAsFixed(2)} KB',
       );
 
       debugPrint('Resolution: ${resizedImage.width} x ${resizedImage.height}');
+
+      debugPrint(
+        'Compression: ${((1 - compressedBytes.length / originalBytes.length) * 100).toStringAsFixed(2)}%',
+      );
 
       return compressedFile.path;
     } catch (e) {

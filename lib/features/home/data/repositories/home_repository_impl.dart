@@ -3,11 +3,14 @@ import 'package:cv_rejo/features/home/data/datasource/home_remote_datasource.dar
 import 'package:cv_rejo/features/home/domain/entities/home_entity.dart';
 import 'package:cv_rejo/features/list_order/data/datasource/list_order_remote_datasource.dart';
 import 'package:cv_rejo/features/list_order/domain/params/get_transaction_param.dart';
+import 'package:flutter/widgets.dart';
 import '../../../../core/error/failures.dart';
 import '../../../detail_order/domain/entities/basic_entity.dart';
 import '../../../list_order/domain/entities/list_order_entity.dart';
 import '../../../list_order/domain/entities/rit_list_entity.dart';
 import '../../../list_order/domain/params/get_rit_param.dart';
+import '../../../scan_product/domain/entities/post_item_product_entity.dart';
+import '../../../scan_product/domain/params/post_product_param.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../../domain/params/isi_bbm_param.dart';
 import '../../domain/repositories/home_repository.dart';
@@ -73,6 +76,26 @@ class HomeRepositoryImpl extends HomeRepository {
       }
 
       return ErrorResult(message: response.error!);
+    } catch (e) {
+      return ErrorResult(message: e.toString());
+    }
+  }
+
+  @override
+  Future<ResultCustom<Failure, PostItemProductEntity>> postItemProductTest(
+    ParamsPostProduct params,
+  ) async {
+    try {
+      final response = await dataSource.postItemProductTest(params);
+
+      if (response.error?.details == null) {
+        return Success(response.data!.toEntity(), '');
+      }
+
+      return ErrorResult(
+        message: response.error?.details ?? '',
+        isMaxFailure: response.error?.isMaxFailure ?? false,
+      );
     } catch (e) {
       return ErrorResult(message: e.toString());
     }

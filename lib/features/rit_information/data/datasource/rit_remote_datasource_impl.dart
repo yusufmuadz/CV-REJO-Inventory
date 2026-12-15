@@ -8,11 +8,13 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/error/dio_exceptions.dart';
 import '../../../../core/error/exceptions.dart';
+import '../../../../core/helpers/storage_image_path_helper.dart';
 import '../../../../core/helpers/multipart_extension.dart';
 import '../../../../core/helpers/multipart_helper.dart';
 import '../../../../core/middlewares/app_role.dart';
 import '../../../../core/network/api_endpoints.dart';
 import '../../../../core/network/dio_client.dart';
+import '../../../../core/services/aws_image_service.dart';
 import '../../../detail_order/data/models/response_model_basic.dart';
 import '../../../list_order/data/models/response_model_get_transaction_all.dart';
 import '../../../list_order/domain/params/get_transaction_param.dart';
@@ -28,8 +30,9 @@ import 'rit_remote_datasource.dart';
 
 class RitRemoteDataSourceImpl implements RitRemoteDataSource {
   final DioClient dioClient;
+  final AwsStorageService awsStorageService;
 
-  RitRemoteDataSourceImpl(this.dioClient);
+  RitRemoteDataSourceImpl(this.dioClient, this.awsStorageService);
 
   @override
   Future<ResponseModelBasic> postSaveDataDriver(ParamsRit params) async {
@@ -364,47 +367,64 @@ class RitRemoteDataSourceImpl implements RitRemoteDataSource {
   @override
   Future<ResponseModelBasic> saveHandoverCollector(ParamsRit params) async {
     try {
-      debugPrint('========== POST SAVE HANDOVER COLLECOT ==========');
+      debugPrint('========== POST SAVE HANDOVER COLLECTOR ==========');
+
+      // final now = DateTime.now();
+      // String twoDigits(int value) => value.toString().padLeft(2, '0');
+
+      // final timestamp =
+      //     '${now.year}-${twoDigits(now.month)}-${twoDigits(now.day)} '
+      //     '${twoDigits(now.hour)}:${twoDigits(now.minute)}:${twoDigits(now.second)}';
+
+      // final prefix =
+      //     '/kolektorpulang/$timestamp-${params.routeRit}-${params.notaRoute}';
 
       final frontTruckImage = params.frontTruckImage;
       final leftTruckImage = params.leftTruckImage;
       final rightTruckImage = params.rightTruckImage;
       final backTruckImage = params.backTruckImage;
 
-      final formData = FormData.fromMap({
-        'no_rute': params.routeRit,
-        'nota_rute': params.notaRoute,
-        'lat': params.lat,
-        'long': params.long,
-        'penerima_berkas': params.recipient,
-        'km': params.km,
-        'file_kilometer': await params.kmImage.multipart,
-        'file_dokumen': await MultipartHelper.fromNullableXFile(
-          params.travelDocImage,
-        ),
-        if (frontTruckImage?.path.isNotEmpty ?? false)
-          'file_depan': await MultipartHelper.fromNullableXFile(
-            frontTruckImage,
-          ),
-        if (leftTruckImage?.path.isNotEmpty ?? false)
-          'file_kiri': await MultipartHelper.fromNullableXFile(leftTruckImage),
-        if (rightTruckImage?.path.isNotEmpty ?? false)
-          'file_kanan': await MultipartHelper.fromNullableXFile(
-            rightTruckImage,
-          ),
-        if (backTruckImage?.path.isNotEmpty ?? false)
-          'file_belakang': await MultipartHelper.fromNullableXFile(
-            backTruckImage,
-          ),
-        if (params.fileBuktiBayar?.path.isNotEmpty ?? false)
-          'file_bukti': await MultipartHelper.fromNullableXFile(
-            params.fileBuktiBayar,
-          ),
-        if (params.fileBoxImage?.path.isNotEmpty ?? false)
-          'file_kotak_berkas': await MultipartHelper.fromNullableXFile(
-            params.fileBoxImage,
-          ),
-      });
+      final formData =
+          // await createDepartureFormData(
+          //   awsStorage: awsStorageService,
+          //   params: params,
+          // );
+          FormData.fromMap({
+            'no_rute': params.routeRit,
+            'nota_rute': params.notaRoute,
+            'lat': params.lat,
+            'long': params.long,
+            'penerima_berkas': params.recipient,
+            'km': params.km,
+            'file_kilometer': await params.kmImage.multipart,
+            'file_dokumen': await MultipartHelper.fromNullableXFile(
+              params.travelDocImage,
+            ),
+            if (frontTruckImage?.path.isNotEmpty ?? false)
+              'file_depan': await MultipartHelper.fromNullableXFile(
+                frontTruckImage,
+              ),
+            if (leftTruckImage?.path.isNotEmpty ?? false)
+              'file_kiri': await MultipartHelper.fromNullableXFile(
+                leftTruckImage,
+              ),
+            if (rightTruckImage?.path.isNotEmpty ?? false)
+              'file_kanan': await MultipartHelper.fromNullableXFile(
+                rightTruckImage,
+              ),
+            if (backTruckImage?.path.isNotEmpty ?? false)
+              'file_belakang': await MultipartHelper.fromNullableXFile(
+                backTruckImage,
+              ),
+            if (params.fileBuktiBayar?.path.isNotEmpty ?? false)
+              'file_bukti': await MultipartHelper.fromNullableXFile(
+                params.fileBuktiBayar,
+              ),
+            if (params.fileBoxImage?.path.isNotEmpty ?? false)
+              'file_kotak_berkas': await MultipartHelper.fromNullableXFile(
+                params.fileBoxImage,
+              ),
+          });
 
       debugPrint(formData.fields.toString());
       debugPrint(formData.files.toString());
@@ -412,7 +432,7 @@ class RitRemoteDataSourceImpl implements RitRemoteDataSource {
       // throw ServerException(message: 'Test Post', statusCode: 500);
 
       final response = await dioClient.post(
-        ApiEndpoints.arriveAtOfficeCollector,
+        ApiEndpoints.arriveAtOfficeCollectorTest, // arriveAtOfficeCollector
         data: formData,
         contentType: Headers.multipartFormDataContentType,
       );
@@ -581,6 +601,90 @@ class RitRemoteDataSourceImpl implements RitRemoteDataSource {
       throw ServerException(message: '$e');
     }
   }
+
+  // Future<FormData> createDepartureFormData({
+  //   required AwsStorageService awsStorage,
+  //   required ParamsRit params,
+  // }) async {
+  //   // Satu directory untuk semua foto keberangkatan
+  //   final directory = StoragePathHelper.generateDirectoryCollector(
+  //     routeRit: params.routeRit ?? '',
+  //     notaRoute: params.notaRoute ?? '',
+  //   );
+
+  //   // Upload foto dan kembalikan path AWS
+  //   Future<String?> uploadIfExists(XFile? file) async {
+  //     if (file == null || file.path.isEmpty) return null;
+
+  //     final objectKey = '$directory/${StoragePathHelper.generateFileName()}';
+
+  //     return awsStorage.uploadImage(
+  //       file: file,
+  //       uploadUrl: uploadUrl,
+  //       fileKey: fileKey,
+  //       publicUrl: publicUrl,
+  //     );
+  //   }
+
+  //   // Upload seluruh foto secara berurutan
+
+  //   // Kelompok 1: maksimal 3 upload bersamaan
+  //   final results1 = await Future.wait([
+  //     uploadIfExists(params.frontTruckImage),
+  //     uploadIfExists(params.leftTruckImage),
+  //     uploadIfExists(params.rightTruckImage),
+  //   ]);
+
+  //   // Kelompok 2: maksimal 3 upload bersamaan
+  //   final results2 = await Future.wait([
+  //     uploadIfExists(params.backTruckImage),
+  //     uploadIfExists(params.kmImage),
+  //     uploadIfExists(params.travelDocImage),
+  //   ]);
+
+  //   // Kelompok 3: maksimal 2 upload bersamaan
+  //   final results3 = await Future.wait([
+  //     uploadIfExists(params.fileBuktiBayar),
+  //     uploadIfExists(params.fileBoxImage),
+  //   ]);
+
+  //   // Ambil hasil upload sesuai urutan
+  //   final frontTruckImage = results1[0];
+  //   final leftTruckImage = results1[1];
+  //   final rightTruckImage = results1[2];
+
+  //   final backTruckImage = results2[0];
+  //   final kmImage = results2[1];
+  //   final travelDocImage = results2[2];
+
+  //   final paymentImage = results3[0];
+  //   final boxImage = results3[1];
+
+  //   // Kirim data keberangkatan ke API utama
+  //   return FormData.fromMap({
+  //     'no_rute': params.routeRit,
+  //     'nota_rute': params.notaRoute,
+  //     'lat': params.lat,
+  //     'long': params.long,
+  //     'penerima_berkas': params.recipient,
+  //     'km': params.km,
+
+  //     'file_kilometer': kmImage,
+  //     'file_dokumen': travelDocImage,
+
+  //     if (frontTruckImage != null) 'file_depan': frontTruckImage,
+
+  //     if (leftTruckImage != null) 'file_kiri': leftTruckImage,
+
+  //     if (rightTruckImage != null) 'file_kanan': rightTruckImage,
+
+  //     if (backTruckImage != null) 'file_belakang': backTruckImage,
+
+  //     if (paymentImage != null) 'file_bukti': paymentImage,
+
+  //     if (boxImage != null) 'file_kotak_berkas': boxImage,
+  //   });
+  // }
 
   // @override
   // Future<ResponseModelBasic> postArriveOfficeDriver(ParamsRit params) async {

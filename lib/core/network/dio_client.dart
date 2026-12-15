@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -250,6 +251,20 @@ class DioClient {
     } on DioException catch (e) {
       throw e.error ?? e;
     }
+  }
+
+  // UPLOAD TO AWS S3
+  Future<void> uploadToS3({
+    required String uploadUrl,
+    required String imagePath,
+  }) async {
+    final dio = Dio();
+
+    await dio.put(
+      uploadUrl,
+      data: await File(imagePath).readAsBytes(),
+      options: Options(headers: {'Content-Type': 'image/webp'}),
+    );
   }
 
   // DELETE

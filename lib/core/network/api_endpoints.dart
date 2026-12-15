@@ -99,4 +99,9 @@ class ApiEndpoints {
 
   static String maps(String query) =>
       "https://www.google.com/maps/search/?api=1&query=$query";
+
+  // API TEST
+  static const String saveQtyTest = "picking/scan/multipletest";
+  static const String arriveAtOfficeCollectorTest =
+      "kolektor/submitKepulanganTest";
 }

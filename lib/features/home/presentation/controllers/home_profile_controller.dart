@@ -1,3 +1,4 @@
+import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
@@ -6,8 +7,10 @@ import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../../../core/middlewares/app_role.dart';
 import '../../../../core/network/api_endpoints.dart';
+import '../../../../core/result/result_custom.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../../routes/app_pages.dart';
+import '../../../scan_product/domain/params/post_product_param.dart';
 import 'home_controller.dart';
 
 class HomeProfileController extends GetxController {
@@ -16,6 +19,8 @@ class HomeProfileController extends GetxController {
 
   final versionApp = '8.0.0'.obs;
   final updateVersionApp = '10 Aug 2026'.obs;
+
+  final mediaFileList = <XFile>[].obs;
 
   Future<void> versionInfo() async {
     PackageInfo packageInfo = await PackageInfo.fromPlatform();
@@ -79,5 +84,37 @@ class HomeProfileController extends GetxController {
         Get.offAllNamed(Routes.LOGIN);
       },
     );
+  }
+
+  Future<void> addProduct() async {
+    if (masterController.isLoading.value || mediaFileList.isEmpty) return;
+    masterController.isLoading.value = true;
+
+    try {
+      final result = await masterController.homeUseCase.callPostItemProductTest(
+        ParamsPostProduct(
+          barcode: '123456789',
+          invoice: '01SL20200800203',
+          qty: '20',
+          images: mediaFileList,
+        ),
+      );
+
+      switch (result) {
+        case Success(:final data):
+          debugPrint('Data Item Product: $data');
+          masterController.dialogService.showSuccessDefaultDialog(
+            title: 'Success',
+            message: 'Berhasil Menambahkan Produk',
+          );
+
+        case ErrorResult(:final message):
+          masterController.dialogService.showError('Error', message);
+      }
+    } catch (e) {
+      masterController.dialogService.showError('Error', 'Error catch: $e');
+    } finally {
+      masterController.isLoading.value = false;
+    }
   }
 }

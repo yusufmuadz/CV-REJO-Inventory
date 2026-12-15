@@ -7,6 +7,8 @@ import '../../../detail_order/domain/entities/basic_entity.dart';
 import '../../../list_order/domain/entities/list_order_entity.dart';
 import '../../../list_order/domain/entities/rit_list_entity.dart';
 import '../../../list_order/domain/params/get_rit_param.dart';
+import '../../../scan_product/domain/entities/post_item_product_entity.dart';
+import '../../../scan_product/domain/params/post_product_param.dart';
 import '../params/isi_bbm_param.dart';
 import '../repositories/home_repository.dart';
 
@@ -35,5 +37,11 @@ class GetHomeUseCase {
     ParamsIsiBbm params,
   ) {
     return repository.postIsiBbm(params);
+  }
+
+  Future<ResultCustom<Failure, PostItemProductEntity>> callPostItemProductTest(
+    ParamsPostProduct params,
+  ) {
+    return repository.postItemProductTest(params);
   }
 }

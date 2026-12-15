@@ -1,9 +1,8 @@
-import 'package:cv_rejo/features/profile/presentation/widgets/profile_about_widget.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:ionicons/ionicons.dart';
 
 import '../../../../core/constants/app_info.dart';
@@ -11,10 +10,9 @@ import '../../../../core/middlewares/app_role.dart';
 import '../../../../core/services/contact_service.dart';
 import '../../../../core/theme/text_styles.dart';
 import '../../../../gen/assets.gen.dart';
+import '../../../../shared/images/custom_image.dart';
 import '../../../../utils/loading_custom.dart';
 import '../../../home/presentation/controllers/home_controller.dart';
-import '../widgets/profile_button_logout_widget.dart';
-import '../widgets/profile_header_widget.dart';
 
 class ProfileView extends StatelessWidget {
   final HomeController controller;
@@ -182,6 +180,26 @@ class ProfileView extends StatelessWidget {
                           value:
                               'Bersihkan penyimpanan aplikasi(${controller.cacheSize.value})',
                           onTap: () => profileController.onTapClearCache(),
+                        ),
+                      ),
+                      Visibility(
+                        visible: kDebugMode,
+                        child: CustomImage().buildContentImage(
+                          title: 'EXAMPLE',
+                          message: 'Silakan masukkan foto sesuai dengan jumlah',
+                          mediaFileList: profileController.mediaFileList,
+                        ),
+                      ),
+                      Visibility(
+                        visible: kDebugMode,
+                        child: _buildContentStyle(
+                          title: 'TEST IMAGE',
+                          isBorderBottom: true,
+                          icon: Icons.shield_outlined,
+                          colorBgIcon: const Color(0xFFFFF7ED),
+                          colorIcon: const Color(0xFFEA580C),
+                          value: 'Test kecepatan gambar langsung ke AWS',
+                          onTap: () => profileController.addProduct(),
                         ),
                       ),
                       _buildContentStyle(

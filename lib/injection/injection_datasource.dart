@@ -40,7 +40,7 @@ void injectionDataSource() {
   // HOME DATASOURCE
   // ---------------------------------------------------------
   Get.lazyPut<HomeRemoteDataSource>(
-    () => HomeRemoteDataSourceImpl(Get.find()),
+    () => HomeRemoteDataSourceImpl(Get.find(), Get.find()),
     fenix: true,
   );
 
@@ -80,7 +80,7 @@ void injectionDataSource() {
   // RIT DATASOURCE
   // ---------------------------------------------------------
   Get.lazyPut<RitRemoteDataSource>(
-    () => RitRemoteDataSourceImpl(Get.find()),
+    () => RitRemoteDataSourceImpl(Get.find(), Get.find()),
     fenix: true,
   );
 

@@ -6,6 +6,7 @@ import '../core/middlewares/session_manager.dart';
 // import '../core/network/connectivity_network.dart';
 import '../core/network/dio_client.dart';
 import '../core/network/koneksi_check.dart';
+import '../core/services/aws_image_service.dart';
 import '../core/services/camera_service.dart';
 import '../core/services/contact_service.dart';
 import '../core/services/dialog_service.dart';
@@ -44,6 +45,12 @@ class InitialBinding extends Bindings {
     // Jika pakai DIO
     Get.lazyPut<DioClient>(
       () => DioClient(Get.find<TokenStorage>()),
+      fenix: true,
+    );
+
+    // Jika pakai AwsStorageService
+    Get.lazyPut<AwsStorageService>(
+      () => AwsStorageService(awsDio: Get.find<DioClient>().dio),
       fenix: true,
     );
 
