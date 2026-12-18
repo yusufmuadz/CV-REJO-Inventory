@@ -7,71 +7,77 @@ import 'package:ionicons/ionicons.dart';
 
 import '../../../../core/theme/text_styles.dart';
 import '../../../../shared/custom/custom_button.dart';
+import '../../../../shared/popup/shared_header_popup.dart';
 import '../../../../shared/text_field/textfield_shared.dart';
 import '../../../../utils/loading_custom.dart';
-import '../../../../utils/thousand_formatter.dart';
-import '../../../detail_order/data/models/item_order_model.dart';
 import '../../domain/entities/item_order_retur_entity.dart';
 import '../controllers/rit_controller.dart';
 import '../../../../shared/images/custom_image.dart';
-import '../controllers/enums/enum_rit.dart';
 
 class RitDialog {
   void inputReason({int? maxImage, required RitController controller}) {
     Get.bottomSheet(
       SizedBox(
         height: Get.height * 0.6,
-        child: Obx(() {
-          if (controller.isLoadingReason.value) {
-            return const LoadingView();
-          }
+        child: PopScope(
+          canPop: false,
+          child: Obx(() {
+            if (controller.isLoadingReason.value) {
+              return const LoadingView();
+            }
 
-          return Padding(
-            padding: EdgeInsets.fromLTRB(15, 22, 15, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Text(
-                    'Masukkan Alasan',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+            return Padding(
+              padding: EdgeInsets.fromLTRB(15, 22, 15, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SharedHeaderPopup(
+                    title: 'Masukkan Alasan',
+                    onTap: () {
+                      if (controller.locationStreamService.isTracking.value) {
+                        controller.locationStreamService.stopTracking();
+                      }
+                      Get.back();
+                    },
                   ),
-                ),
-                const SizedBox(height: 15),
-                TextField(
-                  controller: controller.reasonController,
-                  maxLines: 4,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    contentPadding: const EdgeInsets.all(12),
-                    hint: const Text('Masukkan alasan tolak...'),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
+                  const SizedBox(height: 15),
+                  TextField(
+                    controller: controller.reasonController,
+                    maxLines: 4,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      contentPadding: const EdgeInsets.all(12),
+                      hint: const Text('Masukkan alasan tolak...'),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 20),
-                CustomImage().buildTitle(title: 'Alasan'),
-                const SizedBox(height: 10),
-                CustomImage().contentImage(
-                  maxImage: maxImage,
-                  mediaFileList: controller.mediaFileReason,
-                  controller: controller,
-                ),
-                const Spacer(),
-                SizedBox(
-                  width: double.infinity,
-                  child: CustomButton.basicButton(
-                    title: 'Kirim',
-                    color: const Color(0xFF2ED471),
-                    onPressed: () => controller.cancelRIT(),
+                  const SizedBox(height: 20),
+                  CustomImage().buildTitle(title: 'Alasan'),
+                  const SizedBox(height: 10),
+                  CustomImage().contentImage(
+                    maxImage: maxImage,
+                    mediaFileList: controller.mediaFileReason,
+                    controller: controller,
                   ),
-                ),
-              ],
-            ),
-          );
-        }),
+                  const Spacer(),
+                  SizedBox(
+                    width: double.infinity,
+                    child: CustomButton.basicButton(
+                      title: 'Kirim',
+                      color: const Color(0xFF2ED471),
+                      onPressed: () => controller.cancelRIT(),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+        ),
       ),
+      isDismissible: false,
+      enableDrag: false,
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(

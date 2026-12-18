@@ -107,6 +107,7 @@ class ArriveImageWidget {
     int? maxImage,
     bool isPopup = false,
     bool isTransportation = false,
+    bool isNotOptional = true,
     int? indexImage,
     String pathImage = '',
     Rx<XFile>? file,
@@ -179,7 +180,12 @@ class ArriveImageWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  Expanded(child: CustomImage().buildTitle(title: title)),
+                  Expanded(
+                    child: CustomImage().buildTitle(
+                      title: title,
+                      isNotOptional: false,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -202,9 +208,7 @@ class ArriveImageWidget {
                     Expanded(
                       child: CustomImage().buildTitle(
                         title: title,
-                        isNotOptional:
-                            AppRole.isDriver ||
-                            (AppRole.isCollector && !isTransportation),
+                        isNotOptional: isNotOptional,
                       ),
                     ),
                     Visibility(
@@ -312,9 +316,25 @@ class ArriveImageWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              Visibility(
+                visible: AppRole.isCollector,
+                child: Container(
+                  margin: const EdgeInsets.only(top: 10),
+                  child: buildContentImageArrive(
+                    maxImage: 1,
+                    isPopup: true,
+                    file: controller.mediaFileBackTransport,
+                    title: 'Nopol',
+                    pathImage: controller.mediaFileBackTransport.value.path,
+                    mediaFileList: controller.mediaFileList,
+                    controller: controller,
+                  ),
+                ),
+              ),
               buildContentImageArrive(
                 maxImage: 1,
                 isPopup: true,
+                isNotOptional: AppRole.isDriver,
                 file: controller.mediaFileFrontTransport,
                 title: 'Depan Kendaraan',
                 pathImage: controller.mediaFileFrontTransport.value.path,
@@ -325,26 +345,33 @@ class ArriveImageWidget {
               buildContentImageArrive(
                 maxImage: 1,
                 isPopup: true,
+                isNotOptional: AppRole.isDriver,
                 file: controller.mediaFileRightTransport,
                 title: 'Kanan Kendaraan',
                 pathImage: controller.mediaFileRightTransport.value.path,
                 mediaFileList: controller.mediaFileList,
                 controller: controller,
               ),
-              const SizedBox(height: 10),
-              buildContentImageArrive(
-                maxImage: 1,
-                isPopup: true,
-                file: controller.mediaFileBackTransport,
-                title: 'Bak Belakang Kendaraan',
-                pathImage: controller.mediaFileBackTransport.value.path,
-                mediaFileList: controller.mediaFileList,
-                controller: controller,
+              Visibility(
+                visible: AppRole.isDriver,
+                child: Container(
+                  margin: const EdgeInsets.only(top: 10),
+                  child: buildContentImageArrive(
+                    maxImage: 1,
+                    isPopup: true,
+                    file: controller.mediaFileBackTransport,
+                    title: 'Bak Belakang Kendaraan',
+                    pathImage: controller.mediaFileBackTransport.value.path,
+                    mediaFileList: controller.mediaFileList,
+                    controller: controller,
+                  ),
+                ),
               ),
               const SizedBox(height: 10),
               buildContentImageArrive(
                 maxImage: 1,
                 isPopup: true,
+                isNotOptional: false,
                 file: controller.mediaFileLeftTransport,
                 title: 'Kiri Kendaraan',
                 pathImage: controller.mediaFileLeftTransport.value.path,

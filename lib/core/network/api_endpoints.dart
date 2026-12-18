@@ -63,6 +63,7 @@ class ApiEndpoints {
   static const String arriveAtOfficeDriverCollector =
       "deliverynew/handoverWithCollector";
   static const String isiBbm = "deliverynew/gasstation";
+  static const String getRitBbm = "rit/bbm";
   static const String getPaymentMethod = "bayar/listjenisbayar";
   static const String changeDriver = "switchdelivery/switchover";
   static const String driverPaymentCollector =

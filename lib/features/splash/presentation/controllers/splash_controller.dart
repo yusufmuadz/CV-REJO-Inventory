@@ -26,8 +26,8 @@ class SplashController extends GetxController {
   void onReady() {
     super.onReady();
     if (!isLoading.value) {
-      // checkVersion();
-      _checkAuth();
+      checkVersion();
+      // _checkAuth();
     }
   }
 
@@ -75,9 +75,25 @@ class SplashController extends GetxController {
       switch (result) {
         case Success(:final data):
           loadStateEnum.value = LoadStateEnum.success;
-          debugPrint('Data API ${data.version}');
+          final versiLama = data.previousVersion;
+          final versiBaru = data.latestVersion;
+          final versiApps = AppInfo.versionLabel.replaceAll('v', '');
+          final versiSama = versiLama == versiBaru;
+          final versiBaruTidaksama = versiBaru != versiApps;
+          final versiLamaTidakSama = versiLama != versiApps;
+          bool versiBaruLebihBaru = false;
+
+          debugPrint('Data API ${data.latestVersion}');
           debugPrint('Data Aplikasi ${AppInfo.versionLabel}');
-          if (data.version != AppInfo.versionLabel.replaceAll('v', '')) {
+
+          if (versiBaru != '12.0.9') {
+            versiBaruLebihBaru = isNewerVersion(versiBaru ?? '', versiApps);
+          }
+
+          if ((versiSama && versiBaru != versiApps) ||
+              (versiBaruLebihBaru &&
+                  versiBaruTidaksama &&
+                  versiLamaTidakSama)) {
             dialogService.showSuccessDefaultDialog(
               title: 'GAGAL!',
               message: 'Versi Aplikasi Tidak Sesuai',
@@ -126,6 +142,21 @@ class SplashController extends GetxController {
     GetStorage().remove('routeRit');
     AppRole.logout();
     _tokenStorage.clear();
+  }
+
+  bool isNewerVersion(String latest, String current) {
+    final latestParts = latest.split('.').map(int.parse).toList();
+    final currentParts = current.split('.').map(int.parse).toList();
+
+    for (int i = 0; i < 3; i++) {
+      final latestValue = latestParts[i];
+      final currentValue = currentParts[i];
+
+      if (latestValue > currentValue) return true;
+      if (latestValue < currentValue) return false;
+    }
+
+    return false;
   }
 
   void _checkResetDate() {

@@ -117,6 +117,7 @@ class BbmInputSheet extends StatelessWidget {
           filesDispenserAkhirPengisian: filesDispenserAkhirPengisian,
           filesSegelBaru: filesSegelBaru,
           filesNota: filesNota,
+          mesageErrorGetRit: controller.errorMessageGetRit.value,
         );
       }),
     );

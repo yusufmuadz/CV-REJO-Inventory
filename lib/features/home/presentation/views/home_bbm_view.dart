@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -23,8 +24,16 @@ class HomeBbmView extends StatelessWidget {
           title: 'Isi BBM',
           controller: homeController,
           onTap: () {
+            // if (kDebugMode) {
+            //   controller.testGetCurrentLocationStream();
+            //   return;
+            // }
             // homeController.dialogService.showComingSoonSnackbar();
             debugPrint('🟡 BBM POPUP CONTROLLER: ${controller.hashCode}');
+            if (controller.listRit.isEmpty ||
+                controller.errorMessageGetRit.isNotEmpty) {
+              controller.getRit();
+            }
             BbmInputSheet.show(
               homeController: homeController,
               isPreviewMode: false,
@@ -45,22 +54,25 @@ class HomeBbmView extends StatelessWidget {
                 final item = controller.listBbm[index];
 
                 return InkWell(
-                  onTap: () => BbmInputSheet.show(
-                    isPreviewMode: true,
-                    date: DateFormat('dd MMMM yyyy, HH:mm').format(item.date),
-                    desc: item.desc,
-                    filesFront: item.mediaFilesFront,
-                    filesAwalSegel: item.mediaFilesAwalSegel,
-                    filesDispenserAwalPengisian:
-                        item.mediaFilesDispenserAwalPengisian,
-                    filesPengisianTangkiFull:
-                        item.mediaFilesPengisianTangkiFull,
-                    filesDispenserAkhirPengisian:
-                        item.mediaFilesDispenserAkhirPengisian,
-                    filesSegelBaru: item.mediaFilesSegelBaru,
-                    filesNota: item.mediaFilesNota,
-                    homeController: homeController,
-                  ),
+                  onTap: () {
+                    controller.errorMessageGetRit.value = '';
+                    BbmInputSheet.show(
+                      isPreviewMode: true,
+                      date: DateFormat('dd MMMM yyyy').format(item.date),
+                      desc: item.desc,
+                      filesFront: item.mediaFilesFront,
+                      filesAwalSegel: item.mediaFilesAwalSegel,
+                      filesDispenserAwalPengisian:
+                          item.mediaFilesDispenserAwalPengisian,
+                      filesPengisianTangkiFull:
+                          item.mediaFilesPengisianTangkiFull,
+                      filesDispenserAkhirPengisian:
+                          item.mediaFilesDispenserAkhirPengisian,
+                      filesSegelBaru: item.mediaFilesSegelBaru,
+                      filesNota: item.mediaFilesNota,
+                      homeController: homeController,
+                    );
+                  },
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(

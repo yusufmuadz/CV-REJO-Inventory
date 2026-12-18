@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:camera/camera.dart';
+import 'package:intl/intl.dart';
 
+import '../../../../core/constants/hive_keys.dart';
+import '../../../../core/services/hive_service.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/middlewares/app_role.dart';
 import '../../../../core/result/result_custom.dart';
 import '../../../../core/services/dialog_service.dart';
+import '../../../../core/services/location_stream_service.dart';
 import '../../../../core/services/route_stack_service.dart';
 import '../../../../routes/app_pages.dart';
 import '../../../detail_order/data/models/collector_status_process_model.dart';
@@ -30,12 +35,13 @@ class EndingOrderController extends GetxController {
   final isLoading = false.obs;
   final isLoadingReason = false.obs;
   final dialogService = Get.find<DialogService>();
-  final locationService = LocationService();
+  final locationStreamService = Get.find<LocationStreamService>();
   final noInvoice = ''.obs;
   final rit = ''.obs;
   final dateRit = ''.obs;
   final colorRit = ''.obs;
   final isRitToday = false.obs;
+  final hiveService = Get.find<HiveService>();
 
   final isDriverCollector = false.obs;
   final isSjDriverCollector = false.obs;
@@ -172,10 +178,20 @@ class EndingOrderController extends GetxController {
         jenisArmada.value = args['jenisArmada'] ?? '';
         extDriverName.text = args['driverExternal'] ?? '';
         extNopolTransportion.text = args['mobilExternal'] ?? '';
+
+        if (jenisArmada.value.toLowerCase() == 'external') {
+          _startLocation();
+        }
+      }
+
+      if ((AppRole.isDriver && statusDriver.value == 'completed') ||
+          AppRole.isCollector) {
+        _startLocation();
       }
 
       if (AppRole.isDriver || AppRole.isCollector) {
         itemPO.value = args['items'] ?? [];
+
         if (!Get.isRegistered<RitController>()) {
           Get.lazyPut(() => RitController(ritUseCase: Get.find()));
         }
@@ -193,7 +209,6 @@ class EndingOrderController extends GetxController {
 
   @override
   void onClose() {
-    super.onClose();
     isLoading.value = false;
     fieldController.dispose();
     fieldReasonInvController.dispose();
@@ -206,6 +221,8 @@ class EndingOrderController extends GetxController {
     extNopolTransportion.dispose();
     extDriverName.dispose();
     noInvoice.value = '';
+    locationStreamService.stopTracking();
+    super.onClose();
   }
 
   void saveDummyCollector() {
@@ -259,6 +276,9 @@ class EndingOrderController extends GetxController {
   }
 
   void savePoDriver() {
+    // debugPrint('Simpan PO Driver');
+    // debugPrint('Status Button: ${statusButton.value}');
+    // debugPrint('Status PO Driver: ${statusDriver.value}');
     if (statusDriver.value == 'completed') {
       // statusButton.value = EnumButtonEndingOrder.saveDriverPO;
       // mediaFileList.clear();
@@ -289,7 +309,13 @@ class EndingOrderController extends GetxController {
       String? long;
 
       if (jenisArmada.value.toLowerCase() == 'external') {
-        final position = await locationService.getLatestLocationLightweight();
+        final position = await getDriverLocation();
+
+        if (position == null) {
+          // Tampilkan pesan gagal mendapatkan lokasi.
+          _popupError();
+          return;
+        }
 
         lat = position.latitude.toString();
         long = position.longitude.toString();
@@ -425,13 +451,43 @@ class EndingOrderController extends GetxController {
                 'Kemungkinan pesanan sudah disimpan sebelumnya. Silakan cek di history pesanan.';
           }
           // loadState.value = LoadState.error;
-          dialogService.showError('Failed', pesan);
+          dialogService.showError(
+            'Failed',
+            pesan,
+            singleButton: false,
+            titleButton1: 'Kembali',
+            titleButton2: 'Ulangi',
+            color2: const Color(0xFF2ED471),
+            onPressed1: () {
+              if (Get.isDialogOpen == true) Get.back();
+            },
+            onPressed2: () async {
+              // await hiveService.write(HiveKeys.firstArriveDriver, params);
+              if (Get.isDialogOpen == true) Get.back();
+              saveOrder();
+            },
+          );
       }
     } catch (e) {
       debugPrint('Error Simpan Pesanan: $e');
       if (Get.isDialogOpen == true) Get.back();
       // loadState.value = LoadState.error;
-      dialogService.showError('Failed', 'Error Simpan Pesanan\n$e');
+      dialogService.showError(
+        'Failed',
+        'Error Simpan Pesanan\n$e',
+        singleButton: false,
+        titleButton1: 'Kembali',
+        titleButton2: 'Ulangi',
+        color2: const Color(0xFF2ED471),
+        onPressed1: () {
+          if (Get.isDialogOpen == true) Get.back();
+        },
+        onPressed2: () async {
+          // await hiveService.write(HiveKeys.firstArriveDriver, params);
+          if (Get.isDialogOpen == true) Get.back();
+          saveOrder();
+        },
+      );
     } finally {
       isLoading.value = false;
     }
@@ -498,13 +554,41 @@ class EndingOrderController extends GetxController {
         case ErrorResult(:final message):
           if (Get.isDialogOpen == true) Get.back();
           // loadState.value = LoadState.error;
-          dialogService.showError('Failed', message);
+          dialogService.showError(
+            'Failed',
+            message,
+            singleButton: false,
+            titleButton1: 'Kembali',
+            titleButton2: 'Ulangi',
+            color2: const Color(0xFF2ED471),
+            onPressed1: () {
+              if (Get.isDialogOpen == true) Get.back();
+            },
+            onPressed2: () async {
+              if (Get.isDialogOpen == true) Get.back();
+              pendingProduct();
+            },
+          );
       }
     } catch (e) {
       debugPrint('Error Simpan Pesanan: $e');
       if (Get.isDialogOpen == true) Get.back();
       // loadState.value = LoadState.error;
-      dialogService.showError('Failed', 'Error Pending Pesanan\n$e');
+      dialogService.showError(
+        'Failed',
+        'Error Pending Pesanan\n$e',
+        singleButton: false,
+        titleButton1: 'Kembali',
+        titleButton2: 'Ulangi',
+        color2: const Color(0xFF2ED471),
+        onPressed1: () {
+          if (Get.isDialogOpen == true) Get.back();
+        },
+        onPressed2: () async {
+          if (Get.isDialogOpen == true) Get.back();
+          pendingProduct();
+        },
+      );
     } finally {
       isLoading.value = false;
     }
@@ -523,7 +607,13 @@ class EndingOrderController extends GetxController {
     isLoading.value = true;
 
     try {
-      final position = await locationService.getLatestLocationLightweight();
+      final position = await getDriverLocation();
+
+      if (position == null) {
+        // Tampilkan pesan gagal mendapatkan lokasi.
+        _popupError();
+        return;
+      }
 
       final lat = position.latitude.toString();
       final long = position.longitude.toString();
@@ -587,12 +677,40 @@ class EndingOrderController extends GetxController {
         case ErrorResult(:final message):
           if (Get.isDialogOpen == true) Get.back();
           // loadState.value = LoadState.error;
-          dialogService.showError('Failed', message);
+          dialogService.showError(
+            'Failed',
+            message,
+            singleButton: false,
+            titleButton1: 'Kembali',
+            titleButton2: 'Ulangi',
+            color2: const Color(0xFF2ED471),
+            onPressed1: () {
+              if (Get.isDialogOpen == true) Get.back();
+            },
+            onPressed2: () async {
+              if (Get.isDialogOpen == true) Get.back();
+              pendingPoDriver();
+            },
+          );
       }
     } catch (e) {
       if (Get.isDialogOpen == true) Get.back();
       // loadState.value = LoadState.error;
-      dialogService.showError('Failed', e.toString());
+      dialogService.showError(
+        'Failed',
+        e.toString(),
+        singleButton: false,
+        titleButton1: 'Kembali',
+        titleButton2: 'Ulangi',
+        color2: const Color(0xFF2ED471),
+        onPressed1: () {
+          if (Get.isDialogOpen == true) Get.back();
+        },
+        onPressed2: () async {
+          if (Get.isDialogOpen == true) Get.back();
+          pendingPoDriver();
+        },
+      );
     } finally {
       isLoading.value = false;
     }
@@ -609,18 +727,50 @@ class EndingOrderController extends GetxController {
       );
       return;
     }
+
+    // ParamsEndingOrder params;
+    // final offlineData =
+    //     await hiveService.read(HiveKeys.firstArriveDriver)
+    //         as ParamsEndingOrder?;
+
     isLoading.value = true;
+
+    // if (offlineData != null) {
+    //   params = offlineData;
+    // } else {
+    //   params = ParamsEndingOrder(
+    //     invoice: noInvoice.value,
+    //     // lat: lat,
+    //     // long: long,
+    //     paymentMethod: selectedPaymentType.value,
+    //     paymentNominal: fieldController.text.replaceAll(',', ''),
+    //     statusChecker2: statusChecker2.value,
+    //     isDriverCollector: isDriverCollector.value,
+    //     dateDraft: DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
+    //     images: mediaFileList,
+    //     imagesDriver: ImagesDriverModel(
+    //       imagesTransportation: mediaFileList,
+    //       imagesMerchant: mediaFileFrontMerchant,
+    //       imagesAllItem: mediaFileListAllItem,
+    //       imagesHandover: mediaFileListInfoInvoice,
+    //       imagesPayment: mediaFileListPaymentType,
+    //     ),
+    //   );
+    // }
 
     // debugPrint('LOLOS!!!');
 
     try {
-      String lat = '';
-      String long = '';
+      final position = await getDriverLocation();
 
-      final position = await locationService.getLatestLocationLightweight();
+      if (position == null) {
+        // Tampilkan pesan gagal mendapatkan lokasi.
+        _popupError();
+        return;
+      }
 
-      lat = position.latitude.toString();
-      long = position.longitude.toString();
+      final lat = position.latitude.toString();
+      final long = position.longitude.toString();
 
       if (lat.isEmpty || long.isEmpty) {
         return;
@@ -636,6 +786,7 @@ class EndingOrderController extends GetxController {
           paymentNominal: fieldController.text.replaceAll(',', ''),
           statusChecker2: statusChecker2.value,
           isDriverCollector: isDriverCollector.value,
+          dateDraft: DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now()),
           images: mediaFileList,
           imagesDriver: ImagesDriverModel(
             imagesTransportation: mediaFileList,
@@ -656,6 +807,15 @@ class EndingOrderController extends GetxController {
             mediaFileList.clear();
             mediaFileFrontMerchant.clear();
             GetStorage().write('buttonEndingDriver', statusButton.value.name);
+            dialogService.showSuccessDefaultDialog(
+              title: 'Success',
+              message: 'Berhasil Menyimpan Data',
+              onPressed1: () {
+                if (Get.isDialogOpen == true) {
+                  Get.back();
+                }
+              },
+            );
             return;
           }
 
@@ -709,6 +869,10 @@ class EndingOrderController extends GetxController {
           dialogService.showError(
             'Failed',
             pesan,
+            singleButton: false,
+            titleButton1: 'Kembali',
+            titleButton2: 'Ulangi',
+            color2: const Color(0xFF2ED471),
             onPressed1: () {
               if (message.contains(
                 'Anda belum melakukan laporan tiba di lokasi.',
@@ -728,12 +892,32 @@ class EndingOrderController extends GetxController {
               }
               Get.back();
             },
+            onPressed2: () async {
+              // await hiveService.write(HiveKeys.firstArriveDriver, params);
+              if (Get.isDialogOpen == true) Get.back();
+              saveArriveDriver();
+            },
           );
       }
     } catch (e) {
       if (Get.isDialogOpen == true) Get.back();
       // loadState.value = LoadState.error;
-      dialogService.showError('Failed', e.toString());
+      dialogService.showError(
+        'Failed',
+        e.toString(),
+        singleButton: false,
+        titleButton1: 'Kembali',
+        titleButton2: 'Ulangi',
+        color2: const Color(0xFF2ED471),
+        onPressed1: () {
+          if (Get.isDialogOpen == true) Get.back();
+        },
+        onPressed2: () async {
+          // await hiveService.write(HiveKeys.firstArriveDriver, params);
+          if (Get.isDialogOpen == true) Get.back();
+          saveArriveDriver();
+        },
+      );
     } finally {
       isLoading.value = false;
     }
@@ -762,7 +946,13 @@ class EndingOrderController extends GetxController {
       String lat = '';
       String long = '';
 
-      final position = await locationService.getLatestLocationLightweight();
+      final position = await getDriverLocation();
+
+      if (position == null) {
+        // Tampilkan pesan gagal mendapatkan lokasi.
+        _popupError();
+        return;
+      }
 
       lat = position.latitude.toString();
       long = position.longitude.toString();
@@ -801,12 +991,40 @@ class EndingOrderController extends GetxController {
         case ErrorResult(:final message):
           if (Get.isDialogOpen == true) Get.back();
           // loadState.value = LoadState.error;
-          dialogService.showError('Failed', message);
+          dialogService.showError(
+            'Failed',
+            message,
+            singleButton: false,
+            titleButton1: 'Kembali',
+            titleButton2: 'Ulangi',
+            color2: const Color(0xFF2ED471),
+            onPressed1: () {
+              if (Get.isDialogOpen == true) Get.back();
+            },
+            onPressed2: () async {
+              if (Get.isDialogOpen == true) Get.back();
+              saveArriveCollector();
+            },
+          );
       }
     } catch (e) {
       if (Get.isDialogOpen == true) Get.back();
       // loadState.value = LoadState.error;
-      dialogService.showError('Failed', e.toString());
+      dialogService.showError(
+        'Failed',
+        e.toString(),
+        singleButton: false,
+        titleButton1: 'Kembali',
+        titleButton2: 'Ulangi',
+        color2: const Color(0xFF2ED471),
+        onPressed1: () {
+          if (Get.isDialogOpen == true) Get.back();
+        },
+        onPressed2: () async {
+          if (Get.isDialogOpen == true) Get.back();
+          saveArriveCollector();
+        },
+      );
     } finally {
       isLoading.value = false;
     }
@@ -828,7 +1046,13 @@ class EndingOrderController extends GetxController {
       String lat = '';
       String long = '';
 
-      final position = await locationService.getLatestLocationLightweight();
+      final position = await getDriverLocation();
+
+      if (position == null) {
+        // Tampilkan pesan gagal mendapatkan lokasi.
+        _popupError();
+        return;
+      }
 
       lat = position.latitude.toString();
       long = position.longitude.toString();
@@ -901,12 +1125,40 @@ class EndingOrderController extends GetxController {
         case ErrorResult(:final message):
           if (Get.isDialogOpen == true) Get.back();
           // loadState.value = LoadState.error;
-          dialogService.showError('Failed', message);
+          dialogService.showError(
+            'Failed',
+            message,
+            singleButton: false,
+            titleButton1: 'Kembali',
+            titleButton2: 'Ulangi',
+            color2: const Color(0xFF2ED471),
+            onPressed1: () {
+              if (Get.isDialogOpen == true) Get.back();
+            },
+            onPressed2: () async {
+              if (Get.isDialogOpen == true) Get.back();
+              savePaymentCollector();
+            },
+          );
       }
     } catch (e) {
       if (Get.isDialogOpen == true) Get.back();
       // loadState.value = LoadState.error;
-      dialogService.showError('Failed', e.toString());
+      dialogService.showError(
+        'Failed',
+        e.toString(),
+        singleButton: false,
+        titleButton1: 'Kembali',
+        titleButton2: 'Ulangi',
+        color2: const Color(0xFF2ED471),
+        onPressed1: () {
+          if (Get.isDialogOpen == true) Get.back();
+        },
+        onPressed2: () async {
+          if (Get.isDialogOpen == true) Get.back();
+          savePaymentCollector();
+        },
+      );
     } finally {
       isLoading.value = false;
     }
@@ -941,6 +1193,31 @@ class EndingOrderController extends GetxController {
     }
   }
 
+  // =================== LOCATION =================== //
+
+  Future<void> _startLocation() async {
+    try {
+      await locationStreamService.startTracking();
+    } catch (e) {
+      debugPrint('Location Error: $e');
+    }
+  }
+
+  Future<Position?> getDriverLocation() async {
+    try {
+      return await locationStreamService.getLatestPosition(
+        maxAge: const Duration(seconds: 15),
+        maxAccuracy: 50,
+        timeout: const Duration(seconds: 8),
+      );
+    } catch (e) {
+      debugPrint('Get Location Error: $e');
+      return null;
+    }
+  }
+
+  // =================== DIALOG =================== //
+
   void succesSavePO({EndingOrderEntity? data}) {
     dialogService.showSuccessDefaultDialog(
       title: 'Success',
@@ -967,6 +1244,19 @@ class EndingOrderController extends GetxController {
             },
           );
         }
+      },
+    );
+  }
+
+  void _popupError() {
+    dialogService.showError(
+      'Failed',
+      'Gagal mendapatkan lokasi\nSilakan tunggu beberapa saat dan coba lagi',
+      singleButton: true,
+      titleButton1: 'Kembali',
+      onPressed1: () {
+        if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true)
+          Get.back();
       },
     );
   }

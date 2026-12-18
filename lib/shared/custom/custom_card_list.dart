@@ -133,7 +133,7 @@ class CustomCardList extends StatelessWidget {
                     margin: const EdgeInsets.only(top: 14),
                     child: _buildInfoIconText(
                       label: 'PENAGIHAN',
-                      value: '${dataPiutang?.length} Belum Ada Penagihan',
+                      value: '${dataPiutang?.length} SJ Belum Ditagih',
                       fontWeightValue: FontWeight.bold,
                       bgColor: const Color(0xFFDCFCE7),
                       borderColor: const Color(0xFF88EFAE),

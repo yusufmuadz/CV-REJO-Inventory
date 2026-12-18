@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:get/get.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
@@ -85,99 +87,202 @@ class CameraControllerService extends GetxController {
     try {
       isTakingPicture.value = true;
 
+      debugPrint('STEP 1: Taking picture');
+
       final XFile file = await cameraController!.takePicture();
 
-      // Sembunyikan preview kamera
+      debugPrint('STEP 2: Picture captured');
+
       isInitialized.value = false;
 
       await Future.delayed(const Duration(milliseconds: 100));
 
-      // Dispose kamera
+      debugPrint('STEP 3: Disposing camera');
+
       await cameraController?.dispose();
       cameraController = null;
 
-      // Baca foto asli
-      final originalBytes = await file.readAsBytes();
+      debugPrint('STEP 4: Reading original file');
+
+      final originalFile = File(file.path);
+      final originalBytes = await originalFile.readAsBytes();
 
       debugPrint(
-        'Original Size: ${(originalBytes.length / 1024).toStringAsFixed(2)} KB',
+        'Original: ${(originalBytes.length / 1024).toStringAsFixed(2)} KB',
       );
 
-      // Decode gambar
-      final decodedImage = img.decodeImage(originalBytes);
+      Uint8List? bestBytes;
 
-      if (decodedImage == null) {
+      for (final quality in [70, 60, 50, 40, 35]) {
+        debugPrint('STEP 5: Compressing quality $quality');
+
+        final compressedBytes = await FlutterImageCompress.compressWithFile(
+          file.path,
+          minWidth: 1280,
+          minHeight: 1280,
+          quality: quality,
+          format: CompressFormat.webp,
+          autoCorrectionAngle: true,
+        );
+
+        debugPrint('STEP 6: Compression finished');
+
+        if (compressedBytes == null) continue;
+
+        final sizeKB = compressedBytes.length / 1024;
+
+        debugPrint('Quality $quality: ${sizeKB.toStringAsFixed(2)} KB');
+
+        if (bestBytes == null || compressedBytes.length < bestBytes.length) {
+          bestBytes = compressedBytes;
+        }
+
+        if (compressedBytes.length <= 50 * 1024) {
+          break;
+        }
+      }
+
+      if (bestBytes == null || bestBytes.length >= originalBytes.length) {
+        debugPrint('STEP 7: Using original');
+
         return file.path;
       }
 
-      // Perbaiki orientasi berdasarkan EXIF
-      final orientedImage = img.bakeOrientation(decodedImage);
+      debugPrint('STEP 7: Saving WebP');
 
-      // Resize jika lebar lebih dari 1280 px
-      final resizedImage = orientedImage.width > 1280
-          ? img.copyResize(orientedImage, width: 1280)
-          : orientedImage;
-
-      // ========== COMPRESS KE WEBP ==========
-
-      // Kompres menjadi WebP quality 70
-      final compressedBytes = img.encodeWebP(resizedImage, quality: 70);
-
-      // Jika WebP lebih besar, gunakan original
-      if (compressedBytes.length >= originalBytes.length) {
-        debugPrint('WebP lebih besar, menggunakan foto original.');
-        return file.path;
-      }
-
-      // Simpan sebagai WebP
       final compressedFile = File(
         '${file.path.substring(0, file.path.lastIndexOf('.'))}.webp',
       );
 
-      // ========== COMPRESS KE JPG ==========
+      await compressedFile.writeAsBytes(bestBytes, flush: true);
 
-      // // Kompres menjadi JPEG quality 70
-      // final compressedBytes = img.encodeJpg(
-      //   resizedImage,
-      //   quality: 70,
-      // ); // 90, 80, 70, 60
-
-      // // Jika hasil kompresi lebih besar, gunakan file asli
-      // if (compressedBytes.length >= originalBytes.length) {
-      //   debugPrint('Menggunakan foto original karena lebih kecil.');
-      //   return file.path;
-      // }
-
-      // // Simpan hasil kompresi
-      // final compressedFile = File('${file.path}.compressed.jpg');
-
-      await compressedFile.writeAsBytes(compressedBytes, flush: true);
-
-      // Hapus file original setelah kompresi berhasil
-      final originalFile = File(file.path);
-
-      if (await originalFile.exists()) {
-        await originalFile.delete();
+      if (!await compressedFile.exists() ||
+          await compressedFile.length() != bestBytes.length) {
+        return file.path;
       }
 
-      debugPrint(
-        'Compressed Size: ${(compressedBytes.length / 1024).toStringAsFixed(2)} KB',
-      );
+      await originalFile.delete();
 
-      debugPrint('Resolution: ${resizedImage.width} x ${resizedImage.height}');
-
-      debugPrint(
-        'Compression: ${((1 - compressedBytes.length / originalBytes.length) * 100).toStringAsFixed(2)}%',
-      );
+      debugPrint('STEP 8: Completed');
 
       return compressedFile.path;
-    } catch (e) {
-      debugPrint('Error ambil foto: $e');
+    } catch (e, stackTrace) {
+      debugPrint('Error takePicture: $e');
+      debugPrintStack(stackTrace: stackTrace);
+
       return null;
     } finally {
       isTakingPicture.value = false;
+
+      debugPrint('FINALLY: isTakingPicture = false');
     }
   }
+
+  // TAKE PICTURE LAMA + WEBP
+
+  // Future<String?> takePicture() async {
+  //   if (cameraController == null || !cameraController!.value.isInitialized) {
+  //     return null;
+  //   }
+
+  //   if (isTakingPicture.value) return null;
+
+  //   try {
+  //     isTakingPicture.value = true;
+
+  //     final XFile file = await cameraController!.takePicture();
+
+  //     // Sembunyikan preview kamera
+  //     isInitialized.value = false;
+
+  //     await Future.delayed(const Duration(milliseconds: 100));
+
+  //     // Dispose kamera
+  //     await cameraController?.dispose();
+  //     cameraController = null;
+
+  //     // Baca foto asli
+  //     final originalBytes = await file.readAsBytes();
+
+  //     debugPrint(
+  //       'Original Size: ${(originalBytes.length / 1024).toStringAsFixed(2)} KB',
+  //     );
+
+  //     // Decode gambar
+  //     final decodedImage = img.decodeImage(originalBytes);
+
+  //     if (decodedImage == null) {
+  //       return file.path;
+  //     }
+
+  //     // Perbaiki orientasi berdasarkan EXIF
+  //     final orientedImage = img.bakeOrientation(decodedImage);
+
+  //     // Resize jika lebar lebih dari 1280 px
+  //     final resizedImage = orientedImage.width > 1280
+  //         ? img.copyResize(orientedImage, width: 1280)
+  //         : orientedImage;
+
+  //     // ========== COMPRESS KE WEBP ==========
+
+  //     // Kompres menjadi WebP quality 70
+  //     final compressedBytes = img.encodeWebP(resizedImage, quality: 70);
+
+  //     debugPrint(
+  //       'Compressed Size: ${(compressedBytes.length / 1024).toStringAsFixed(2)} KB',
+  //     );
+
+  //     // Jika WebP lebih besar, gunakan original
+  //     if (compressedBytes.length >= originalBytes.length) {
+  //       debugPrint('WebP lebih besar, menggunakan foto original.');
+  //       return file.path;
+  //     }
+
+  //     // Simpan sebagai WebP
+  //     final compressedFile = File(
+  //       '${file.path.substring(0, file.path.lastIndexOf('.'))}.webp',
+  //     );
+
+  //     // ========== COMPRESS KE JPG ==========
+
+  //     // // Kompres menjadi JPEG quality 70
+  //     // final compressedBytes = img.encodeJpg(
+  //     //   resizedImage,
+  //     //   quality: 70,
+  //     // ); // 90, 80, 70, 60
+
+  //     // // Jika hasil kompresi lebih besar, gunakan file asli
+  //     // if (compressedBytes.length >= originalBytes.length) {
+  //     //   debugPrint('Menggunakan foto original karena lebih kecil.');
+  //     //   return file.path;
+  //     // }
+
+  //     // // Simpan hasil kompresi
+  //     // final compressedFile = File('${file.path}.compressed.jpg');
+
+  //     await compressedFile.writeAsBytes(compressedBytes, flush: true);
+
+  //     // Hapus file original setelah kompresi berhasil
+  //     final originalFile = File(file.path);
+
+  //     if (await originalFile.exists()) {
+  //       await originalFile.delete();
+  //     }
+
+  //     debugPrint('Resolution: ${resizedImage.width} x ${resizedImage.height}');
+
+  //     debugPrint(
+  //       'Compression: ${((1 - compressedBytes.length / originalBytes.length) * 100).toStringAsFixed(2)}%',
+  //     );
+
+  //     return compressedFile.path;
+  //   } catch (e) {
+  //     debugPrint('Error ambil foto: $e');
+  //     return null;
+  //   } finally {
+  //     isTakingPicture.value = false;
+  //   }
+  // }
 
   // TAKE PICTURE LAMA
 

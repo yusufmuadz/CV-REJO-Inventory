@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../../shared/custom/custom_button.dart';
 import '../../../../../shared/popup/shared_header_popup.dart';
+import '../../../../list_order/domain/entities/rit_list_entity.dart';
 import '../../../domain/entities/bbm_entity.dart';
+import '../../controllers/home_bbm_controller.dart';
 import '../../controllers/home_controller.dart';
 import 'bbm_form.dart';
 
@@ -18,6 +20,7 @@ class BbmContent extends StatelessWidget {
   final String? desc;
   final String? rit;
   final String? routeRit;
+  final String mesageErrorGetRit;
 
   final List<XFile>? filesFront;
   final List<XFile>? filesAwalSegel;
@@ -30,6 +33,7 @@ class BbmContent extends StatelessWidget {
   const BbmContent({
     super.key,
     required this.homeController,
+    this.mesageErrorGetRit = '',
     this.isPreviewMode,
     this.isiAwal,
     this.inputNopol,
@@ -63,30 +67,43 @@ class BbmContent extends StatelessWidget {
             color: Colors.grey.shade100,
           ),
           Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 13),
-                  BbmForm(
-                    homeController: homeController,
-                    isPreviewMode: isPreviewMode ?? false,
+            child: mesageErrorGetRit.isNotEmpty
+                ? Center(
+                    child: Text(
+                      mesageErrorGetRit,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.red, fontSize: 14),
+                    ),
+                  )
+                : SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 13),
+                        BbmForm(
+                          homeController: homeController,
+                          isPreviewMode: isPreviewMode ?? false,
+                        ),
+                      ],
+                    ),
                   ),
-                ],
-              ),
-            ),
           ),
           // const Spacer(),
           const SizedBox(height: 15),
           SizedBox(
             width: double.infinity,
             child: CustomButton.basicButton(
-              title: 'Simpan',
-              color: const Color(0xFF2ED471),
+              title: mesageErrorGetRit.isNotEmpty ? 'Coba Lagi' : 'Simpan',
+              color: mesageErrorGetRit.isNotEmpty
+                  ? Colors.red
+                  : const Color(0xFF2ED471),
               onPressed: () {
-                final dateFormat = DateFormat(
-                  'dd MMMM yyyy, HH:mm',
-                ).parse(controller.date.value);
+                if (mesageErrorGetRit.isNotEmpty) {
+                  controller.getRit();
+                  return;
+                }
+
+                final dateFormat = DateTime.now();
 
                 controller.addBbm(
                   BbmEntitity(
@@ -94,8 +111,8 @@ class BbmContent extends StatelessWidget {
                     inputNopol: controller.inputNopolController.text,
                     date: dateFormat,
                     desc: controller.descController.text,
-                    rit: homeController.rit.value,
-                    routeRit: homeController.routeRit.value,
+                    rit: controller.selectedRit.value,
+                    routeRit: controller.selectedRouteRit.value,
                     mediaFilesFront: controller.mediaFileListFront.toList(),
                     mediaFilesAwalSegel: controller.mediaFilesAwalSegel
                         .toList(),

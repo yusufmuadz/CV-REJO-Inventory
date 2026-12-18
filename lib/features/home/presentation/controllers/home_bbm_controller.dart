@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/result/result_custom.dart';
 import '../../../../core/services/dialog_service.dart';
-import '../../../../core/services/location_service.dart';
+import '../../../list_order/domain/entities/rit_list_entity.dart';
+import '../../../list_order/domain/params/get_rit_param.dart';
+import '../../../list_order/domain/usecases/list_order_usecase.dart';
 import '../../domain/entities/bbm_entity.dart';
 import '../../domain/params/isi_bbm_param.dart';
 import '../../domain/usecases/get_home_usecase.dart';
@@ -13,19 +15,22 @@ import 'home_controller.dart';
 
 class HomeBbmController extends GetxController {
   final GetHomeUseCase homeUseCase;
+  final ListOrderUseCase listOrderUseCase;
 
-  HomeBbmController({required this.homeUseCase});
+  HomeBbmController({
+    required this.homeUseCase,
+    required this.listOrderUseCase,
+  });
 
   HomeController get masterController => Get.find<HomeController>();
 
   final isLoading = false.obs;
   final isLoadingDialog = false.obs;
   final dialogService = Get.find<DialogService>();
-  final locationService = LocationService();
 
   final formKey = GlobalKey<FormState>();
 
-  final date = DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now()).obs;
+  final date = DateFormat('dd MMMM yyyy').format(DateTime.now()).obs;
 
   final isiAwalController = TextEditingController();
   final inputNopolController = TextEditingController();
@@ -40,6 +45,13 @@ class HomeBbmController extends GetxController {
   final mediaFilesDispenserAkhirPengisian = <XFile>[].obs;
   final mediaFilesSegelBaru = <XFile>[].obs;
   final mediaFilesNota = <XFile>[].obs;
+
+  final selectedRit = ''.obs;
+  final selectedRouteRit = ''.obs;
+
+  final listRit = <RitListEntity>[].obs;
+  final listBbm = <BbmEntitity>[].obs;
+  final errorMessageGetRit = ''.obs;
 
   @override
   void onInit() {
@@ -68,7 +80,65 @@ class HomeBbmController extends GetxController {
     super.onClose();
   }
 
-  final listBbm = <BbmEntitity>[].obs;
+  // void testGetCurrentLocation() async {
+  //   if (isLoadingDialog.value) return;
+  //   isLoadingDialog.value = true;
+  //   final position = await locationService.getLatestLocationLightweight();
+
+  //   debugPrint('Latitude: ${position.latitude}');
+  //   debugPrint('Longitude: ${position.longitude}');
+  //   isLoadingDialog.value = false;
+  // }
+
+  Future<void> testGetCurrentLocationStream() async {
+    final position = await masterController.getDriverLocation();
+
+    if (position == null) {
+      // Tampilkan pesan gagal mendapatkan lokasi.
+      return;
+    }
+
+    final latitude = position.latitude;
+    final longitude = position.longitude;
+
+    debugPrint('Latitude: $latitude');
+    debugPrint('Longitude: $longitude');
+
+    // Lanjutkan request API.
+  }
+
+  Future<void> getRit() async {
+    if (isLoadingDialog.value) return;
+    isLoadingDialog.value = true;
+    errorMessageGetRit.value = '';
+
+    try {
+      final formatDate = DateFormat(
+        'yyyy-MM-dd',
+      ).format(DateFormat('dd MMMM yyyy').parse(date.value));
+
+      final result = await listOrderUseCase.callGetRit(
+        ParamGetRIT(isPastRit: false, date: formatDate, isRitBbm: true),
+      );
+
+      switch (result) {
+        case Success(:final data):
+          listRit.value = data;
+
+        case ErrorResult(:final message):
+          if (Get.isBottomSheetOpen == true) Get.back();
+          errorMessageGetRit.value = message;
+        // dialogService.showError('Failed', message);
+      }
+    } catch (e) {
+      if (Get.isBottomSheetOpen == true) Get.back();
+      errorMessageGetRit.value = 'Error => $e';
+      // dialogService.showError('Failed', 'Error => $e');
+    } finally {
+      isLoadingDialog.value = false;
+      // getLoadState.value = LoadState.idle;
+    }
+  }
 
   void addBbm(BbmEntitity bbm) async {
     if (isLoadingDialog.value) return;
@@ -85,19 +155,29 @@ class HomeBbmController extends GetxController {
     isLoadingDialog.value = true;
 
     try {
-      final date = DateFormat(
+      final formatDate = DateFormat(
         'yyyy-MM-dd',
-      ).format(DateTime.parse(masterController.tanggalRit.value));
+      ).format(DateFormat('dd MMMM yyyy').parse(date.value));
 
-      final position = await locationService.getLatestLocationLightweight();
+      final position = await masterController.getDriverLocation();
+
+      if (position == null) {
+        // Tampilkan pesan gagal mendapatkan lokasi.
+        _popupError(
+          singleButton: true,
+          message:
+              'Gagal mendapatkan lokasi\nSilakan tunggu beberapa saat dan coba lagi',
+        );
+        return;
+      }
 
       final lat = position.latitude.toString();
       final long = position.longitude.toString();
 
       final result = await homeUseCase.callPostIsiBbm(
         ParamsIsiBbm(
-          noRit: masterController.rit.value,
-          dateRit: date,
+          noRit: selectedRit.value,
+          dateRit: formatDate,
           fieldKm: isiAwalController.text,
           fieldNopol: inputNopolController.text,
           fieldDesc: descController.text,
@@ -137,15 +217,67 @@ class HomeBbmController extends GetxController {
           // if (Get.isDialogOpen == true || Get.isBottomSheetOpen == true) {
           //   Get.back();
           // }
-          dialogService.showError('Failed', message);
+          dialogService.showError(
+            'Failed',
+            message,
+            singleButton: false,
+            titleButton1: 'Kembali',
+            titleButton2: 'Ulangi',
+            color2: const Color(0xFF2ED471),
+            onPressed1: () {
+              if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true)
+                Get.back();
+            },
+            onPressed2: () async {
+              if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true)
+                Get.back();
+              addBbm(bbm);
+            },
+          );
       }
     } catch (e) {
-      if (Get.isDialogOpen == true) Get.back();
+      if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true) Get.back();
 
-      dialogService.showError('Failed', 'Error Simpan BBM\n$e');
+      dialogService.showError(
+        'Failed',
+        'Error Simpan BBM\n$e',
+        singleButton: false,
+        titleButton1: 'Kembali',
+        titleButton2: 'Ulangi',
+        color2: const Color(0xFF2ED471),
+        onPressed1: () {
+          if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true)
+            Get.back();
+        },
+        onPressed2: () async {
+          if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true)
+            Get.back();
+          addBbm(bbm);
+        },
+      );
     } finally {
       isLoadingDialog.value = false;
     }
+  }
+
+  void _popupError({
+    bool singleButton = false,
+    required String message,
+    Function()? onPressed2,
+  }) {
+    dialogService.showError(
+      'Failed',
+      message,
+      singleButton: singleButton,
+      titleButton1: 'Kembali',
+      titleButton2: 'Ulangi',
+      color2: const Color(0xFF2ED471),
+      onPressed1: () {
+        if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true)
+          Get.back();
+      },
+      onPressed2: onPressed2,
+    );
   }
 
   void clearForm() {
@@ -167,7 +299,7 @@ class HomeBbmController extends GetxController {
   }
 
   String? _getEmptyMessage() {
-    if (masterController.rit.isEmpty || masterController.routeRit.isEmpty) {
+    if (selectedRit.isEmpty || selectedRouteRit.isEmpty) {
       return 'Silakan pilih RIT terlebih dahulu';
     }
 
@@ -219,5 +351,31 @@ class HomeBbmController extends GetxController {
       return 'Foto nota tidak boleh kosong';
     }
     return null;
+  }
+
+  Future<void> datePickerOnChanged(BuildContext context) async {
+    final format = DateFormat('dd MMMM yyyy');
+    DateTime initialDate = DateTime.now();
+
+    if (date.isNotEmpty) {
+      initialDate = format.parse(date.value);
+    }
+
+    final selectedDate = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+      builder: (context, child) {
+        return Theme(data: Theme.of(context).copyWith(), child: child!);
+      },
+    );
+
+    if (selectedDate != null) {
+      date.value = format.format(selectedDate);
+      selectedRit.value = '';
+      selectedRouteRit.value = '';
+      getRit();
+    }
   }
 }

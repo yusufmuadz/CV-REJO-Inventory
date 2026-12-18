@@ -119,6 +119,10 @@ class RitPage extends GetView<RitController> {
             onPressed: () {
               final route = controller.routeFrom.value;
 
+              if (controller.locationStreamService.isTracking.value) {
+                controller.locationStreamService.stopTracking();
+              }
+
               if (controller.pageIndex.value != 0 &&
                   controller.pageIndex.value != 3) {
                 if (AppRole.isCollector) {
@@ -275,6 +279,10 @@ class RitPage extends GetView<RitController> {
       onPressed: () {
         debugPrint('Pilih Pesanan Baru');
         debugPrint('Page Index: ${controller.pageIndex.value}');
+        if (AppRole.isCollector ||
+            (AppRole.isDriver && controller.isRitAdaPenagihan.value)) {
+          controller.getDriverLocation();
+        }
         // controller.saveOrderDummy();
         // controller.saveArriveAtOfficeDummy();
 
@@ -318,7 +326,10 @@ class RitPage extends GetView<RitController> {
       title2: 'Terima',
       color1: Colors.redAccent[100]!,
       color2: const Color(0xFF2ED471),
-      onPressed1: () => RitDialog().inputReason(controller: controller),
+      onPressed1: () {
+        controller.startLocation();
+        RitDialog().inputReason(controller: controller);
+      },
       onPressed2: () => controller.acceptRit(),
     );
   }
@@ -337,6 +348,9 @@ class RitPage extends GetView<RitController> {
         RitDialog().inputRetur(controller: controller);
       },
       onPressed2: () {
+        if (AppRole.isCollector) {
+          controller.startLocation();
+        }
         // controller.dialogService.showErrorSnackbar(
         //   title: 'Warning!',
         //   'Coming Soon',

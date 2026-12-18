@@ -81,6 +81,22 @@ class HomePageController extends GetxController {
         'positions=${masterController.pageController.positions.length}',
       );
 
+      // debugPrint('INDEX: $index');
+
+      if (AppRole.isDriver && (index == 4 || index == 2)) {
+        debugPrint(
+          'START LOCATION STREAM: ${masterController.locationStreamService.hashCode}',
+        );
+        masterController.startLocation();
+      } else {
+        if (masterController.locationStreamService.isTracking.value) {
+          debugPrint(
+            'STOP LOCATION STREAM: ${masterController.locationStreamService.hashCode}',
+          );
+          masterController.locationStreamService.stopTracking();
+        }
+      }
+
       // if (AppRole.isDriver && index == 1) {
       //   masterController.dialogService.showComingSoonSnackbar();
       //   return;

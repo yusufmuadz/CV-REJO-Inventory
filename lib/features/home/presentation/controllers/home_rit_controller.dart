@@ -4,7 +4,6 @@ import 'package:camera/camera.dart';
 
 import '../../../../core/result/result_custom.dart';
 import '../../../../core/services/dialog_service.dart';
-import '../../../../core/services/location_service.dart';
 import '../../../ending_order/domain/usecases/ending_order_usecase.dart';
 import '../../../rit_information/domain/params/trouble_rit_param.dart';
 import '../../../rit_information/presentation/controllers/enums/enum_trouble.dart';
@@ -24,7 +23,6 @@ class HomeRITController extends GetxController {
   final isLoading = false.obs;
 
   final dialogService = Get.find<DialogService>();
-  final locationService = LocationService();
 
   final ritConstraints = <RitConstraintEntity>[].obs;
   final listTakeItTransaction = <RitConstraintEntity>[].obs;
@@ -70,7 +68,17 @@ class HomeRITController extends GetxController {
     isLoading.value = true;
 
     try {
-      final position = await locationService.getLatestLocationLightweight();
+      final position = await masterController.getDriverLocation();
+
+      if (position == null) {
+        // Tampilkan pesan gagal mendapatkan lokasi.
+        _popupError(
+          singleButton: true,
+          message:
+              'Gagal mendapatkan lokasi\nSilakan tunggu beberapa saat dan coba lagi',
+        );
+        return;
+      }
 
       final lat = position.latitude.toString();
       final long = position.longitude.toString();
@@ -144,6 +152,26 @@ class HomeRITController extends GetxController {
         desc: description,
         mediaFileList: mediaFileList ?? [],
       ),
+    );
+  }
+
+  void _popupError({
+    bool singleButton = false,
+    required String message,
+    Function()? onPressed2,
+  }) {
+    dialogService.showError(
+      'Failed',
+      message,
+      singleButton: singleButton,
+      titleButton1: 'Kembali',
+      titleButton2: 'Ulangi',
+      color2: const Color(0xFF2ED471),
+      onPressed1: () {
+        if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true)
+          Get.back();
+      },
+      onPressed2: onPressed2,
     );
   }
 }

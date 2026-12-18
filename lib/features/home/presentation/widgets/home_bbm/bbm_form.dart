@@ -2,11 +2,12 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';
+import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/text_styles.dart';
 import '../../../../../shared/images/custom_image.dart';
 import '../../../../../shared/text_field/textfield_shared.dart';
-import '../../../../../utils/thousand_formatter.dart';
 import '../../controllers/home_bbm_controller.dart';
 import '../../controllers/home_controller.dart';
 
@@ -21,8 +22,6 @@ class BbmForm extends StatefulWidget {
   final String? desc;
   final String? nominal;
   final String? paymentMethod;
-  final String? rit;
-  final String? routeRit;
 
   final List<XFile>? filesFront;
   final List<XFile>? filesAwalSegel;
@@ -42,8 +41,6 @@ class BbmForm extends StatefulWidget {
     this.desc,
     this.nominal,
     this.paymentMethod,
-    this.rit,
-    this.routeRit,
     this.filesFront,
     this.filesAwalSegel,
     this.filesDispenserAwalPengisian,
@@ -88,8 +85,8 @@ class _BbmFormState extends State<BbmForm> {
   initState() {
     super.initState();
 
-    date.value =
-        widget.date ?? DateFormat('dd MMMM yyyy, HH:mm').format(DateTime.now());
+    // date.value =
+    //     widget.date ?? DateFormat('dd MMMM yyyy').format(DateTime.now());
 
     isPreviewMode = widget.isPreviewMode;
 
@@ -151,21 +148,17 @@ class _BbmFormState extends State<BbmForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildTitleField(
-            isReadOnly: true,
-            title: 'Tanggal laporan',
-            controller: TextEditingController(text: date.value),
-          ),
-          const SizedBox(height: 15),
-          _buildTitleField(
-            isRit: true,
-            isReadOnly: true,
-            title: 'Nomor RIT',
-            routeRit: widget.routeRit ?? widget.homeController.routeRit.value,
-            controller: TextEditingController(
-              text: widget.rit ?? widget.homeController.rit.value,
+          Obx(
+            () => _buildTitleField(
+              isDate: true,
+              isReadOnly: true,
+              title: 'Tanggal laporan',
+              controller: TextEditingController(text: date.value),
+              onTap: () => controller.datePickerOnChanged(context),
             ),
           ),
+          const SizedBox(height: 15),
+          _buildDropdownRit(),
           const SizedBox(height: 15),
           _buildTitleField(
             isNumber: true,
@@ -253,15 +246,136 @@ class _BbmFormState extends State<BbmForm> {
     );
   }
 
+  Widget _buildDropdownRit() {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Nomor RIT',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.38,
+                ),
+              ),
+            ),
+            Expanded(
+              child: Container(
+                margin: const EdgeInsets.only(left: 10),
+                child: Text(
+                  'Rute',
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: 0.38,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 5),
+        Obx(() {
+          final rute = controller.selectedRouteRit.value;
+
+          return Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppTheme.divider),
+                    borderRadius: BorderRadius.circular(10),
+                    color: widget.isPreviewMode
+                        ? const Color(0xFFf0f3ff)
+                        : Colors.white,
+                  ),
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value:
+                        controller.listRit.any(
+                          (element) =>
+                              element.city == controller.selectedRit.value,
+                        )
+                        ? controller.selectedRit.value
+                        : null,
+                    hint: Text(
+                      'Pilih RIT',
+                      style: TextStyles.basicTextStyle(
+                        fontFamily: GoogleFonts.hankenGrotesk().fontFamily,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        letterSpacing: 0.48,
+                        color: const Color(0xFF9FA2B4),
+                      ),
+                    ),
+                    underline: Container(),
+                    items: controller.listRit
+                        .map(
+                          (element) => DropdownMenuItem<String>(
+                            value: element.city,
+                            child: Text(
+                              'RIT - ${element.city}',
+                              style: GoogleFonts.hankenGrotesk(
+                                color: Colors.black,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                                letterSpacing: 0.50,
+                              ),
+                            ),
+                          ),
+                        )
+                        .toList(),
+                    onChanged:
+                        widget.isPreviewMode || controller.listRit.isEmpty
+                        ? null
+                        : (value) {
+                            final selectedRit = controller.listRit.firstWhere(
+                              (element) => element.city == value,
+                            );
+
+                            controller.selectedRit.value = value ?? '';
+                            controller.selectedRouteRit.value = selectedRit
+                                .route
+                                .join(', ');
+                          },
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.only(left: 10),
+                  child: SharedTextField(
+                    isDense: false,
+                    readOnly: true,
+                    fillColor: const Color(0xFFf0f3ff),
+                    hintText: '-',
+                    controller: TextEditingController(
+                      text: rute.isNotEmpty ? rute : '-',
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        }),
+      ],
+    );
+  }
+
   Widget _buildTitleField({
     required bool isReadOnly,
     required String title,
     required TextEditingController controller,
-    String? routeRit,
+    bool? isDate = false,
     bool? isDesc = false,
-    bool? isRit = false,
     bool? isNumber = false,
     bool? isMandatory = false,
+    VoidCallback? onTap,
   }) {
     String titleField = '$title*';
     String hintText = 'Masukkan $title';
@@ -278,13 +392,13 @@ class _BbmFormState extends State<BbmForm> {
       fillColor = const Color(0xFFf0f3ff);
     }
 
+    if (!widget.isPreviewMode && isReadOnly && onTap != null) {
+      fillColor = Colors.white;
+    }
+
     if (isDesc == true) {
       titleField = title;
       hintText = 'Masukkan keterangan kendala (opsional)';
-    }
-
-    if (isRit == true) {
-      hintText = '-';
     }
 
     if (isMandatory == false) {
@@ -294,80 +408,42 @@ class _BbmFormState extends State<BbmForm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                titleField,
-                style: TextStyle(
-                  color: Colors.black,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0.38,
-                ),
-              ),
-            ),
-            Visibility(
-              visible: isRit == true,
-              child: Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(left: 10),
-                  child: Text(
-                    'Rute',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.38,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+        Text(
+          titleField,
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.38,
+          ),
         ),
         const SizedBox(height: 5),
-        Row(
-          children: [
-            Expanded(
-              child: SharedTextField(
-                isDense: isDesc,
-                readOnly: isReadOnly,
-                maxLines: isDesc == true ? 4 : null,
-                fillColor: fillColor,
-                controller: controller,
-                hintText: hintText,
-                keyboardType: keyboardType,
-                inputFormatters: inputFormatters,
-                contentPadding: isDesc == true
-                    ? const EdgeInsets.all(12)
-                    : null,
-                validator: isReadOnly || isDesc == true || isMandatory == false
-                    ? null
-                    : (String? p1) {
-                        if (p1 == null || p1.isEmpty) {
-                          return 'Masukkan $title terlebih dahulu';
-                        }
-                        return null;
-                      },
-              ),
-            ),
-            Visibility(
-              visible: isRit == true,
-              child: Expanded(
-                child: Container(
-                  margin: const EdgeInsets.only(left: 10),
-                  child: SharedTextField(
-                    isDense: false,
-                    readOnly: true,
-                    hintText: '-',
-                    fillColor: fillColor,
-                    controller: TextEditingController(text: routeRit ?? '-'),
-                  ),
+        SharedTextField(
+          isDense: isDesc,
+          readOnly: isReadOnly,
+          maxLines: isDesc == true ? 4 : null,
+          fillColor: fillColor,
+          controller: controller,
+          hintText: hintText,
+          keyboardType: keyboardType,
+          inputFormatters: inputFormatters,
+          onTap: onTap,
+          contentPadding: isDesc == true ? const EdgeInsets.all(12) : null,
+          suffixIcon: isDate == false
+              ? null
+              : const Icon(
+                  Icons.calendar_today_outlined,
+                  size: 18,
+                  color: Color(0xFF524439),
                 ),
-              ),
-            ),
-          ],
+          validator: isReadOnly || isDesc == true || isMandatory == false
+              ? null
+              : (String? p1) {
+                  if (p1 == null || p1.isEmpty) {
+                    return 'Masukkan $title terlebih dahulu';
+                  }
+                  return null;
+                },
         ),
       ],
     );

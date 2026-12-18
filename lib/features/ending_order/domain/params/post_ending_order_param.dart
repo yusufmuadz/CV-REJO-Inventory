@@ -11,8 +11,8 @@ class ParamsEndingOrder {
   final String? idDetail;
   final String? idPiutang;
   final String? desc;
-  final String? lat;
-  final String? long;
+  String? lat;
+  String? long;
   final String? paymentMethod;
   final String? paymentNominal;
   final String? paymentNoteCustomer;
@@ -20,6 +20,7 @@ class ParamsEndingOrder {
   final String? driverExternal;
   final String? mobilExternal;
   final String? jenisCancel;
+  final String? dateDraft;
   final String statusChecker2;
   final bool? isDriverCollector;
   final List<XFile>? images;
@@ -49,6 +50,7 @@ class ParamsEndingOrder {
     this.driverExternal,
     this.mobilExternal,
     this.jenisCancel,
+    this.dateDraft,
     this.isDriverCollector,
     this.images,
     this.imagesAllItem,

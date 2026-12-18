@@ -8,12 +8,15 @@ import 'package:get/get.dart';
 import 'core/constants/app_info.dart';
 import 'core/initializer/app_initializer.dart';
 import 'core/observers/app_route_observer.dart';
+import 'core/services/hive_service.dart';
 import 'core/services/navigation_service.dart';
 import 'core/widgets/watermark_overlay.dart';
 import 'routes/app_pages.dart';
 
 void main() async {
   final init = await AppInitializer.init();
+  // HIVE Service
+  Get.putAsync<HiveService>(() => HiveService().init(), permanent: true);
   final navigationService = NavigationService();
 
   runApp(MyApp(initialThemeMode: init, navigationService: navigationService));

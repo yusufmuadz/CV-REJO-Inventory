@@ -4,11 +4,13 @@ import 'package:get/get.dart';
 class SharedHeaderPopup extends StatelessWidget {
   final String title;
   final bool isDisableBack;
+  final VoidCallback? onTap;
 
   const SharedHeaderPopup({
     super.key,
     required this.title,
     this.isDisableBack = false,
+    this.onTap,
   });
 
   @override
@@ -24,10 +26,12 @@ class SharedHeaderPopup extends StatelessWidget {
           ),
         ),
         InkWell(
-          onTap: () {
-            if (isDisableBack) return;
-            Get.back();
-          },
+          onTap:
+              onTap ??
+              () {
+                if (isDisableBack) return;
+                Get.back();
+              },
           child: Container(
             height: 35,
             width: 35,

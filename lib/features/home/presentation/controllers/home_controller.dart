@@ -2,15 +2,18 @@ import 'package:cv_rejo/core/middlewares/app_role.dart';
 import 'package:cv_rejo/features/home/domain/usecases/get_home_usecase.dart';
 import 'package:cv_rejo/routes/app_pages.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
 import '../../../../core/services/cache_service.dart';
 import '../../../../core/services/dialog_service.dart';
+import '../../../../core/services/location_stream_service.dart';
 import '../../../../core/services/route_stack_service.dart';
 import '../../../../modules/domain/usecases/app/app_usecase.dart';
 import 'home_bbm_controller.dart';
 import 'home_collector_controller.dart';
+import 'home_driver_offline_controller.dart';
 import 'home_page_controller.dart';
 import 'home_profile_controller.dart';
 import 'home_retur_controller.dart';
@@ -57,6 +60,9 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   late final HomeBbmController homeBbmController;
   late final HomeCollectorController homeCollectorController;
   late final HomeRitSisipanController homeRitSisipanController;
+  late final HomeDriverOfflineController homeDriverOfflineController;
+
+  final locationStreamService = Get.find<LocationStreamService>();
 
   @override
   void onInit() {
@@ -71,6 +77,7 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     homeCollectorController = Get.find<HomeCollectorController>();
     routeStackService = Get.find<RouteStackService>();
     homeRitSisipanController = Get.find<HomeRitSisipanController>();
+    // homeDriverOfflineController = Get.find<HomeDriverOfflineController>();
 
     // if (AppRole.isDriver) {
     scaffoldKey = GlobalKey<ScaffoldState>();
@@ -105,12 +112,34 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     super.onClose();
     pageController.dispose();
     searchController.dispose();
+    locationStreamService.stopTracking();
     isLoading.value = false;
 
     debugPrint('HOME CONTROLLER CLOSE: ${hashCode}');
     // debugPrintStack(label: '🔥 HOME CLOSE STACK', maxFrames: 15);
 
     WidgetsBinding.instance.removeObserver(this);
+  }
+
+  Future<void> startLocation() async {
+    try {
+      await locationStreamService.startTracking();
+    } catch (e) {
+      debugPrint('Location Error: $e');
+    }
+  }
+
+  Future<Position?> getDriverLocation() async {
+    try {
+      return await locationStreamService.getLatestPosition(
+        maxAge: const Duration(seconds: 15),
+        maxAccuracy: 50,
+        timeout: const Duration(seconds: 8),
+      );
+    } catch (e) {
+      debugPrint('Get Location Error: $e');
+      return null;
+    }
   }
 
   void onRefreshTransaction() {

@@ -10,6 +10,7 @@ import '../core/services/aws_image_service.dart';
 import '../core/services/camera_service.dart';
 import '../core/services/contact_service.dart';
 import '../core/services/dialog_service.dart';
+import '../core/services/location_stream_service.dart';
 import '../core/services/route_stack_service.dart';
 import '../core/services/storage_service.dart';
 import '../modules/helpers/api_request_handler.dart';
@@ -51,6 +52,12 @@ class InitialBinding extends Bindings {
     // Jika pakai AwsStorageService
     Get.lazyPut<AwsStorageService>(
       () => AwsStorageService(awsDio: Get.find<DioClient>().dio),
+      fenix: true,
+    );
+
+    // Jika pakai LocationStreamService
+    Get.lazyPut<LocationStreamService>(
+      () => LocationStreamService(),
       fenix: true,
     );
 

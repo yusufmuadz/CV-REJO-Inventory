@@ -2,93 +2,87 @@ import 'package:get/get.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
 class HiveService extends GetxService {
-  static const String appBoxName = 'app_box';
-  static const String cacheBoxName = 'cache_box';
-  static const String transactionBoxName = 'transaction_box';
+  static const String _boxName = 'app_storage';
 
-  late Box<dynamic> _appBox;
-  late Box<dynamic> _cacheBox;
-  late Box<dynamic> _transactionBox;
+  late Box<dynamic> _box;
 
-  /// Initialize Hive and open all boxes.
+  /// Initialize Hive
   Future<HiveService> init() async {
     await Hive.initFlutter();
 
-    _appBox = await Hive.openBox<dynamic>(appBoxName);
-    _cacheBox = await Hive.openBox<dynamic>(cacheBoxName);
-    _transactionBox = await Hive.openBox<dynamic>(transactionBoxName);
+    _box = await Hive.openBox<dynamic>(_boxName);
 
     return this;
   }
 
-  // =========================
-  // APP STORAGE
-  // =========================
+  /// Check initialization
+  bool get isInitialized => _box.isOpen;
 
-  Future<void> saveApp(String key, dynamic value) async {
-    await _appBox.put(key, value);
+  /// Save or update data
+  Future<void> write<T>(String key, T value) async {
+    _checkInitialized();
+    await _box.put(key, value);
   }
 
-  dynamic getApp(String key, {dynamic defaultValue}) {
-    return _appBox.get(key, defaultValue: defaultValue);
+  /// Read data
+  T? read<T>(String key, {T? defaultValue}) {
+    _checkInitialized();
+
+    final value = _box.get(key, defaultValue: defaultValue);
+
+    if (value == null) return null;
+
+    if (value is T) return value;
+
+    throw TypeError();
   }
 
-  Future<void> deleteApp(String key) async {
-    await _appBox.delete(key);
+  /// Check whether key exists
+  bool contains(String key) {
+    _checkInitialized();
+    return _box.containsKey(key);
   }
 
-  // =========================
-  // CACHE STORAGE
-  // =========================
-
-  Future<void> saveCache(String key, dynamic value) async {
-    await _cacheBox.put(key, value);
+  /// Delete data by key
+  Future<void> delete(String key) async {
+    _checkInitialized();
+    await _box.delete(key);
   }
 
-  dynamic getCache(String key, {dynamic defaultValue}) {
-    return _cacheBox.get(key, defaultValue: defaultValue);
+  /// Delete all data
+  Future<void> clear() async {
+    _checkInitialized();
+    await _box.clear();
   }
 
-  Future<void> deleteCache(String key) async {
-    await _cacheBox.delete(key);
+  /// Get all keys
+  List<dynamic> get keys {
+    _checkInitialized();
+    return _box.keys.toList();
   }
 
-  // =========================
-  // TRANSACTION STORAGE
-  // =========================
-
-  Future<void> saveTransaction(String key, dynamic value) async {
-    await _transactionBox.put(key, value);
+  /// Get all values
+  List<dynamic> get values {
+    _checkInitialized();
+    return _box.values.toList();
   }
 
-  dynamic getTransaction(String key, {dynamic defaultValue}) {
-    return _transactionBox.get(key, defaultValue: defaultValue);
+  /// Get total data
+  int get length {
+    _checkInitialized();
+    return _box.length;
   }
 
-  Future<void> deleteTransaction(String key) async {
-    await _transactionBox.delete(key);
+  /// Close Hive
+  Future<void> close() async {
+    if (_box.isOpen) {
+      await _box.close();
+    }
   }
 
-  // =========================
-  // GENERAL
-  // =========================
-
-  Future<void> clearCache() async {
-    await _cacheBox.clear();
+  void _checkInitialized() {
+    if (!isInitialized) {
+      throw StateError('HiveService belum diinisialisasi.');
+    }
   }
-
-  Future<void> clearTransactions() async {
-    await _transactionBox.clear();
-  }
-
-  Future<void> clearAll() async {
-    await Future.wait([
-      _appBox.clear(),
-      _cacheBox.clear(),
-      _transactionBox.clear(),
-    ]);
-  }
-
-  bool get isInitialized =>
-      _appBox.isOpen && _cacheBox.isOpen && _transactionBox.isOpen;
 }

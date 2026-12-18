@@ -30,6 +30,7 @@ class SharedTextField extends StatelessWidget {
   final InputBorder? border;
   final InputBorder? focusedBorder;
   final InputBorder? enabledBorder;
+  final VoidCallback? onTap;
 
   const SharedTextField({
     super.key,
@@ -56,6 +57,7 @@ class SharedTextField extends StatelessWidget {
     this.border,
     this.focusedBorder,
     this.enabledBorder,
+    this.onTap,
     required this.controller,
   });
 
@@ -72,6 +74,7 @@ class SharedTextField extends StatelessWidget {
       inputFormatters: inputFormatters,
       style: textStyle,
       textAlignVertical: textAlignVertical,
+      onTap: onTap,
       decoration: InputDecoration(
         isDense: isDense,
         prefix: prefix,
@@ -80,7 +83,6 @@ class SharedTextField extends StatelessWidget {
         suffixIcon: suffixIcon,
 
         // prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-
         contentPadding:
             contentPadding ??
             const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
@@ -96,18 +98,24 @@ class SharedTextField extends StatelessWidget {
             ),
         filled: true,
         fillColor: fillColor ?? Colors.white70,
-        border: border ?? OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius ?? 10),
-          borderSide: const BorderSide(color: AppTheme.divider),
-        ),
-        focusedBorder: focusedBorder ?? OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius ?? 10),
-          borderSide: const BorderSide(color: AppTheme.divider),
-        ),
-        enabledBorder: enabledBorder ?? OutlineInputBorder(
-          borderRadius: BorderRadius.circular(radius ?? 10),
-          borderSide: const BorderSide(color: AppTheme.divider),
-        ),
+        border:
+            border ??
+            OutlineInputBorder(
+              borderRadius: BorderRadius.circular(radius ?? 10),
+              borderSide: const BorderSide(color: AppTheme.divider),
+            ),
+        focusedBorder:
+            focusedBorder ??
+            OutlineInputBorder(
+              borderRadius: BorderRadius.circular(radius ?? 10),
+              borderSide: const BorderSide(color: AppTheme.divider),
+            ),
+        enabledBorder:
+            enabledBorder ??
+            OutlineInputBorder(
+              borderRadius: BorderRadius.circular(radius ?? 10),
+              borderSide: const BorderSide(color: AppTheme.divider),
+            ),
         labelText: labelText,
         labelStyle: TextStyle(fontSize: 14, color: Colors.grey.shade600),
       ),

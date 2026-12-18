@@ -38,7 +38,10 @@ class HomeBinding extends Bindings {
     );
 
     Get.lazyPut<HomeBbmController>(
-      () => HomeBbmController(homeUseCase: Get.find<GetHomeUseCase>()),
+      () => HomeBbmController(
+        homeUseCase: Get.find<GetHomeUseCase>(),
+        listOrderUseCase: Get.find<ListOrderUseCase>(),
+      ),
     );
 
     Get.lazyPut<HomeTransactionsController>(

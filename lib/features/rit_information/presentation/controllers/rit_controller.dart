@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:camera/camera.dart';
@@ -8,6 +9,7 @@ import '../../../../core/middlewares/app_role.dart';
 import '../../../../core/services/location_service.dart';
 import '../../../../core/result/result_custom.dart';
 import '../../../../core/services/dialog_service.dart';
+import '../../../../core/services/location_stream_service.dart';
 import '../../../../core/services/route_stack_service.dart';
 import '../../../../routes/app_pages.dart';
 import '../../../../utils/loading_custom.dart';
@@ -40,7 +42,7 @@ class RitController extends GetxController {
   final isLoadingItemPo = false.obs;
   final loadState = LoadState.initial.obs;
   final dialogService = Get.find<DialogService>();
-  final locationService = LocationService();
+  final locationStreamService = Get.find<LocationStreamService>();
   final noInvoice = ''.obs;
   final routeFrom = ''.obs;
 
@@ -211,6 +213,9 @@ class RitController extends GetxController {
     reasonController.dispose();
     reasonReturController.dispose();
     recipientName.dispose();
+    if (locationStreamService.isTracking.value) {
+      locationStreamService.stopTracking();
+    }
 
     // registerScroll();
     debugPrint('On Close');
@@ -309,6 +314,9 @@ class RitController extends GetxController {
   }
 
   Future<void> saveOrderDummy() async {
+    if (locationStreamService.isTracking.value) {
+      locationStreamService.stopTracking();
+    }
     // if (_getEmptyInputErrorMessage() != null) {
     //   dialogService.showErrorSnackbar(
     //     title: 'Gagal!',
@@ -375,6 +383,7 @@ class RitController extends GetxController {
     debugPrint('${isRitAdaPenagihan.value}');
 
     if (_getEmptyInputErrorMessage() != null) {
+      if (Get.isSnackbarOpen == true) return;
       dialogService.showErrorSnackbar(
         title: 'Gagal!',
         _getEmptyInputErrorMessage() ??
@@ -399,7 +408,13 @@ class RitController extends GetxController {
               invController.buttonINV.value == EnumButtonInv.buttonSaveDoc;
         }
 
-        final position = await locationService.getLatestLocationLightweight();
+        final position = await getDriverLocation();
+
+        if (position == null) {
+          // Tampilkan pesan gagal mendapatkan lokasi.
+          _popupError();
+          return;
+        }
 
         lat = position.latitude.toString();
         long = position.longitude.toString();
@@ -454,6 +469,11 @@ class RitController extends GetxController {
       switch (result) {
         case Success(:final data):
           debugPrint('Data Save Order: $data');
+
+          if (locationStreamService.isTracking.value) {
+            locationStreamService.stopTracking();
+          }
+
           dialogService.showSuccessDefaultDialog(
             title: 'Success',
             message: 'Berhasil Menyimpan Data',
@@ -555,6 +575,7 @@ class RitController extends GetxController {
     if (isLoading.value) return;
 
     if (_getEmptyInputErrorMessage() != null) {
+      if (Get.isSnackbarOpen == true) return;
       dialogService.showErrorSnackbar(
         title: 'Gagal!',
         _getEmptyInputErrorMessage() ??
@@ -569,7 +590,13 @@ class RitController extends GetxController {
       String lat = '';
       String long = '';
 
-      final position = await locationService.getLatestLocationLightweight();
+      final position = await getDriverLocation();
+
+      if (position == null) {
+        // Tampilkan pesan gagal mendapatkan lokasi.
+        _popupError();
+        return;
+      }
 
       lat = position.latitude.toString();
       long = position.longitude.toString();
@@ -609,6 +636,11 @@ class RitController extends GetxController {
       switch (result) {
         case Success(:final data):
           debugPrint('Data Save Order: $data');
+
+          if (locationStreamService.isTracking.value) {
+            locationStreamService.stopTracking();
+          }
+
           dialogService.showSuccessDefaultDialog(
             title: 'Success',
             message: 'Berhasil Menyimpan Data',
@@ -768,6 +800,7 @@ class RitController extends GetxController {
     if (isLoadingRetur.value || isLoadingItemPo.value) return;
 
     if (_getEmtpyPostRetur() != null) {
+      if (Get.isSnackbarOpen == true) return;
       dialogService.showErrorSnackbar(
         title: 'Gagal!',
         _getEmtpyPostRetur() ?? 'Silakan lengkapi data terlebih dahulu!',
@@ -848,7 +881,10 @@ class RitController extends GetxController {
     if (!AppRole.isCollector && mediaFileRightTransport.value.path.isEmpty) {
       return 'Foto Armada bagian KANAN belum diisi!';
     }
-    if (!AppRole.isCollector && mediaFileBackTransport.value.path.isEmpty) {
+    if (mediaFileBackTransport.value.path.isEmpty) {
+      if (AppRole.isCollector) {
+        return 'Foto Kendaraan bagian NOPOL belum diisi!';
+      }
       return 'Foto Armada bagian BELAKANG belum diisi!';
     }
     if (!AppRole.isCollector && mediaFileLeftTransport.value.path.isEmpty) {
@@ -961,6 +997,7 @@ class RitController extends GetxController {
     if (isLoading.value) return;
 
     if (mediaFileReason.isEmpty) {
+      if (Get.isSnackbarOpen == true) return;
       dialogService.showErrorSnackbar(
         title: 'Gagal!',
         'Masukkan foto terlebih dahulu!',
@@ -970,7 +1007,13 @@ class RitController extends GetxController {
     isLoading.value = true;
 
     try {
-      final position = await locationService.getLatestLocationLightweight();
+      final position = await getDriverLocation();
+
+      if (position == null) {
+        // Tampilkan pesan gagal mendapatkan lokasi.
+        _popupError();
+        return;
+      }
 
       final lat = position.latitude.toString();
       final long = position.longitude.toString();
@@ -993,6 +1036,10 @@ class RitController extends GetxController {
           if (Get.isDialogOpen == true) Get.back();
           buttonRIT.value = EnumButtonRIT.cancelRIT;
           dialogService.showSuccessSnackbar('Berhasil Menolak RIT');
+
+          if (locationStreamService.isTracking.value) {
+            locationStreamService.stopTracking();
+          }
 
         case ErrorResult(:final message):
           if (Get.isDialogOpen == true) Get.back();
@@ -1213,14 +1260,23 @@ class RitController extends GetxController {
 
   void saveImageTransportation({BuildContext? context}) async {
     try {
-      if (mediaFileFrontTransport.value.path.isEmpty ||
-          mediaFileBackTransport.value.path.isEmpty ||
-          mediaFileLeftTransport.value.path.isEmpty ||
-          mediaFileRightTransport.value.path.isEmpty) {
+      final isImageCollector =
+          AppRole.isCollector && mediaFileBackTransport.value.path.isEmpty;
+      final isImageDriver =
+          AppRole.isDriver &&
+          (mediaFileFrontTransport.value.path.isEmpty ||
+              mediaFileBackTransport.value.path.isEmpty ||
+              mediaFileLeftTransport.value.path.isEmpty ||
+              mediaFileRightTransport.value.path.isEmpty);
+
+      if (isImageCollector || isImageDriver) {
+        if (Get.isBottomSheetOpen == true) Get.back();
         dialogService.showErrorDefaultSnackbar(
           context: Get.context!,
           title: 'Gagal!',
-          message: 'Masukkan semua foto',
+          message: isImageDriver
+              ? 'Masukkan semua foto'
+              : 'Masukkan foto yang diperlukan',
         );
         return;
       }
@@ -1246,6 +1302,42 @@ class RitController extends GetxController {
     } catch (e) {
       debugPrint('$e');
     }
+  }
+
+  // =================== LOCATION =================== //
+
+  Future<void> startLocation() async {
+    try {
+      await locationStreamService.startTracking();
+    } catch (e) {
+      debugPrint('Location Error: $e');
+    }
+  }
+
+  Future<Position?> getDriverLocation() async {
+    try {
+      return await locationStreamService.getLatestPosition(
+        maxAge: const Duration(seconds: 15),
+        maxAccuracy: 50,
+        timeout: const Duration(seconds: 8),
+      );
+    } catch (e) {
+      debugPrint('Get Location Error: $e');
+      return null;
+    }
+  }
+
+  void _popupError() {
+    dialogService.showError(
+      'Failed',
+      'Gagal mendapatkan lokasi\nSilakan tunggu beberapa saat dan coba lagi',
+      singleButton: true,
+      titleButton1: 'Kembali',
+      onPressed1: () {
+        if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true)
+          Get.back();
+      },
+    );
   }
 
   void removeImage(
@@ -1309,6 +1401,7 @@ class RitController extends GetxController {
     if (isRetur) {
       if (qtyProductController.text.isEmpty || mediaFileListRetur.isEmpty) {
         Future.delayed(const Duration(milliseconds: 50), () {
+          if (Get.isSnackbarOpen == true) return;
           dialogService.showErrorSnackbar(
             title: 'Gagal!',
             'Silakan lengkapi data terlebih dahulu!',
@@ -1322,6 +1415,7 @@ class RitController extends GetxController {
 
       if (qtyRetur > qty) {
         Future.delayed(const Duration(milliseconds: 50), () {
+          if (Get.isSnackbarOpen == true) return;
           dialogService.showErrorSnackbar(
             title: 'Gagal!',
             'Jumlah Retur tidak boleh lebih besar dari jumlah barang',

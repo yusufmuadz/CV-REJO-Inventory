@@ -342,6 +342,7 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
         'desc': params.desc,
         'lat': params.lat,
         'long': params.long,
+        'date_draft': params.dateDraft,
         if (imagesTransportation.isNotEmpty)
           '${nameFile}1': await MultipartFile.fromFile(
             imagesTransportation[0].path,

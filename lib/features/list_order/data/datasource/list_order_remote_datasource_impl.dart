@@ -119,7 +119,9 @@ class ListOrderRemoteDataSourceImpl implements ListOrderRemoteDataSource {
       String url = 'getrit';
       String? date = DateFormat('yyyy-MM-dd').format(DateTime.now());
 
-      if (params.isPastRit == true || params.isSisipan == true) {
+      if (params.isPastRit == true ||
+          params.isSisipan == true ||
+          params.isRitBbm == true) {
         url = 'pastrit';
 
         if (params.date != null) {
@@ -131,7 +133,7 @@ class ListOrderRemoteDataSourceImpl implements ListOrderRemoteDataSource {
 
       Map<String, dynamic> body = {
         if (params.search != null) 'search': '${params.search}',
-        if (params.isPastRit) 'date': date,
+        if (params.isPastRit || params.isRitBbm == true) 'date': date,
         if (params.isSisipan == true) 'daterit': date,
         if (params.isSisipan == true) 'page': params.page,
         if (params.isSisipan == true) 'limit': params.limit,
@@ -143,6 +145,10 @@ class ListOrderRemoteDataSourceImpl implements ListOrderRemoteDataSource {
 
       if (params.isSisipan == true) {
         apiEndPoint = ApiEndpoints.fetchRITSisipan;
+      }
+
+      if (params.isRitBbm == true) {
+        apiEndPoint = ApiEndpoints.getRitBbm;
       }
 
       final response = await dioClient.get('$apiEndPoint?$queryString');
