@@ -9,6 +9,7 @@ import '../../../list_order/domain/entities/rit_list_entity.dart';
 import '../../../list_order/domain/params/get_rit_param.dart';
 import '../../../scan_product/domain/entities/post_item_product_entity.dart';
 import '../../../scan_product/domain/params/post_product_param.dart';
+import '../entities/bbm_entity.dart';
 import '../params/isi_bbm_param.dart';
 import '../repositories/home_repository.dart';
 
@@ -31,6 +32,12 @@ class GetHomeUseCase {
 
   Future<ResultCustom<Failure, HomeEntity>> callHomeData() {
     return repository.getHomeData();
+  }
+
+  Future<ResultCustom<Failure, List<BbmEntity>>> callGetBbm(
+    ParamsGetTransaction params,
+  ) {
+    return repository.getBbm(params);
   }
 
   Future<ResultCustom<Failure, BasicEntity>> callPostIsiBbm(

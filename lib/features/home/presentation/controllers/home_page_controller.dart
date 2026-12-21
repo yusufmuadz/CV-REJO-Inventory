@@ -87,6 +87,9 @@ class HomePageController extends GetxController {
         debugPrint(
           'START LOCATION STREAM: ${masterController.locationStreamService.hashCode}',
         );
+        if (masterController.homeBbmController.listBbm.isEmpty) {
+          masterController.homeBbmController.getBbm();
+        }
         masterController.startLocation();
       } else {
         if (masterController.locationStreamService.isTracking.value) {

@@ -17,6 +17,16 @@ class BbmInputSheet extends StatelessWidget {
   final String? desc;
   final String? rit;
   final String? routeRit;
+  final String? nominal;
+  final String? typePembayaran;
+
+  final String? imagePathFront;
+  final String? imagePathAwalSegel;
+  final String? imagePathDispenserAwalPengisian;
+  final String? imagePathPengisianTangkiFull;
+  final String? imagePathDispenserAkhirPengisian;
+  final String? imagePathSegelBaru;
+  final String? imagePathNota;
 
   final List<XFile>? filesFront;
   final List<XFile>? filesAwalSegel;
@@ -36,6 +46,15 @@ class BbmInputSheet extends StatelessWidget {
     this.desc,
     this.rit,
     this.routeRit,
+    this.nominal,
+    this.typePembayaran,
+    this.imagePathFront,
+    this.imagePathAwalSegel,
+    this.imagePathDispenserAwalPengisian,
+    this.imagePathPengisianTangkiFull,
+    this.imagePathDispenserAkhirPengisian,
+    this.imagePathSegelBaru,
+    this.imagePathNota,
     this.filesFront,
     this.filesAwalSegel,
     this.filesDispenserAwalPengisian,
@@ -54,6 +73,15 @@ class BbmInputSheet extends StatelessWidget {
     String? desc,
     String? rit,
     String? routeRit,
+    String? nominal,
+    String? typePembayaran,
+    String? imagePathFront,
+    String? imagePathAwalSegel,
+    String? imagePathDispenserAwalPengisian,
+    String? imagePathPengisianTangkiFull,
+    String? imagePathDispenserAkhirPengisian,
+    String? imagePathSegelBaru,
+    String? imagePathNota,
     List<XFile>? filesFront,
     List<XFile>? filesAwalSegel,
     List<XFile>? filesDispenserAwalPengisian,
@@ -72,6 +100,15 @@ class BbmInputSheet extends StatelessWidget {
         desc: desc,
         rit: rit,
         routeRit: routeRit,
+        nominal: nominal,
+        typePembayaran: typePembayaran,
+        imagePathFront: imagePathFront,
+        imagePathAwalSegel: imagePathAwalSegel,
+        imagePathSegelBaru: imagePathSegelBaru,
+        imagePathDispenserAwalPengisian: imagePathDispenserAwalPengisian,
+        imagePathPengisianTangkiFull: imagePathPengisianTangkiFull,
+        imagePathDispenserAkhirPengisian: imagePathDispenserAkhirPengisian,
+        imagePathNota: imagePathNota,
         filesFront: filesFront,
         filesAwalSegel: filesAwalSegel,
         filesDispenserAwalPengisian: filesDispenserAwalPengisian,
@@ -110,6 +147,15 @@ class BbmInputSheet extends StatelessWidget {
           desc: desc,
           rit: rit,
           routeRit: routeRit,
+          nominal: nominal,
+          typePembayaran: typePembayaran,
+          imagePathFront: imagePathFront,
+          imagePathAwalSegel: imagePathAwalSegel,
+          imagePathSegelBaru: imagePathSegelBaru,
+          imagePathDispenserAwalPengisian: imagePathDispenserAwalPengisian,
+          imagePathPengisianTangkiFull: imagePathPengisianTangkiFull,
+          imagePathDispenserAkhirPengisian: imagePathDispenserAkhirPengisian,
+          imagePathNota: imagePathNota,
           filesFront: filesFront,
           filesAwalSegel: filesAwalSegel,
           filesDispenserAwalPengisian: filesDispenserAwalPengisian,

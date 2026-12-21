@@ -11,6 +11,7 @@ import '../../../list_order/domain/entities/rit_list_entity.dart';
 import '../../../list_order/domain/params/get_rit_param.dart';
 import '../../../scan_product/domain/entities/post_item_product_entity.dart';
 import '../../../scan_product/domain/params/post_product_param.dart';
+import '../../domain/entities/bbm_entity.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../../domain/params/isi_bbm_param.dart';
 import '../../domain/repositories/home_repository.dart';
@@ -56,6 +57,19 @@ class HomeRepositoryImpl extends HomeRepository {
         return Success(response.data!.toEntity(), '');
       }
       return ErrorResult(message: response.message ?? 'Error');
+    } catch (e) {
+      return ErrorResult(message: e.toString());
+    }
+  }
+
+  @override
+  Future<ResultCustom<Failure, List<BbmEntity>>> getBbm(
+    ParamsGetTransaction params,
+  ) async {
+    try {
+      final response = await dataSource.getBbm(params);
+
+      return Success(response.data!.toEntity(), '');
     } catch (e) {
       return ErrorResult(message: e.toString());
     }

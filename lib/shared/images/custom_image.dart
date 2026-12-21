@@ -11,6 +11,7 @@ import '../../core/services/dialog_service.dart';
 import '../../utils/loading_custom.dart';
 import 'camera_screen.dart';
 import '../../features/rit_information/presentation/controllers/rit_controller.dart';
+import 'custom_grid_image_network.dart';
 
 class CustomImage {
   Widget buildTitle({required String title, bool isNotOptional = true}) {
@@ -239,6 +240,46 @@ class CustomImage {
     );
   }
 
+  Widget buildContentImageNetwork({
+    required String title,
+    required List<String> images,
+  }) {
+    return _buildBoxStyle(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Foto $title',
+            style: GoogleFonts.hankenGrotesk(
+              color: Colors.black,
+              fontSize: 15,
+              fontWeight: FontWeight.w400,
+              letterSpacing: 0.48,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Visibility(
+            visible: images.isEmpty,
+            child: Container(
+              alignment: Alignment.center,
+              padding: EdgeInsets.symmetric(vertical: 16),
+              decoration: BoxDecoration(
+                border: Border.all(width: 1, color: Color(0xFFD7C3B4)),
+                borderRadius: BorderRadius.circular(10),
+                color: Colors.white,
+              ),
+              child: Text('Tidak ada', textAlign: TextAlign.center),
+            ),
+          ),
+          Visibility(
+            visible: images.isNotEmpty,
+            child: CustomGridImageNetwork(images: images),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildContent({
     int? maxImage,
     bool readOnly = false,
@@ -262,7 +303,7 @@ class CustomImage {
             margin: EdgeInsets.only(bottom: isMessage ? 10 : 20),
             child: Row(
               children: [
-                Expanded(child: CustomImage().buildTitle(title: title)),
+                Expanded(child: buildTitle(title: title)),
                 Container(
                   alignment: Alignment.centerRight,
                   margin: const EdgeInsets.only(top: 10),
@@ -326,7 +367,7 @@ class CustomImage {
                       },
               ),
               const SizedBox(width: 10),
-              Expanded(child: CustomImage().buildTitle(title: title)),
+              Expanded(child: buildTitle(title: title)),
             ],
           ),
         ),

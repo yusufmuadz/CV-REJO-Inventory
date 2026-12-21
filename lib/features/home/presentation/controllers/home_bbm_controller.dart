@@ -5,8 +5,10 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/result/result_custom.dart';
 import '../../../../core/services/dialog_service.dart';
+import '../../../../utils/loading_custom.dart';
 import '../../../list_order/domain/entities/rit_list_entity.dart';
 import '../../../list_order/domain/params/get_rit_param.dart';
+import '../../../list_order/domain/params/get_transaction_param.dart';
 import '../../../list_order/domain/usecases/list_order_usecase.dart';
 import '../../domain/entities/bbm_entity.dart';
 import '../../domain/params/isi_bbm_param.dart';
@@ -26,11 +28,13 @@ class HomeBbmController extends GetxController {
 
   final isLoading = false.obs;
   final isLoadingDialog = false.obs;
+  final loadState = LoadState.initial.obs;
   final dialogService = Get.find<DialogService>();
 
   final formKey = GlobalKey<FormState>();
 
   final date = DateFormat('dd MMMM yyyy').format(DateTime.now()).obs;
+  final dateList = DateFormat('dd MMMM yyyy').format(DateTime.now()).obs;
 
   final isiAwalController = TextEditingController();
   final inputNopolController = TextEditingController();
@@ -50,8 +54,10 @@ class HomeBbmController extends GetxController {
   final selectedRouteRit = ''.obs;
 
   final listRit = <RitListEntity>[].obs;
-  final listBbm = <BbmEntitity>[].obs;
+  final listBbm = <BbmEntity>[].obs;
   final errorMessageGetRit = ''.obs;
+
+  final currentPage = 1.obs;
 
   @override
   void onInit() {
@@ -107,6 +113,61 @@ class HomeBbmController extends GetxController {
     // Lanjutkan request API.
   }
 
+  void retryFetchBbm() => getBbm(isRefresh: loadState.value == LoadState.error);
+
+  Future<void> getBbm({bool isRefresh = false}) async {
+    try {
+      loadState.value = (isRefresh || currentPage.value == 1)
+          ? LoadState.initial
+          : LoadState.loadingMore;
+
+      if (isRefresh) {
+        listBbm.clear();
+        currentPage.value = 1;
+      }
+
+      final formatDate = DateFormat(
+        'yyyy-MM-dd',
+      ).format(DateFormat('dd MMMM yyyy').parse(dateList.value));
+
+      final result = await homeUseCase.callGetBbm(
+        ParamsGetTransaction(
+          limit: '10',
+          page: currentPage.value.toString(),
+          dateRit: formatDate,
+        ),
+      );
+
+      switch (result) {
+        case Success(:final data):
+          if (data.isEmpty) {
+            if (isRefresh && currentPage.value == 1) {
+              loadState.value = LoadState.idle;
+            } else {
+              loadState.value = LoadState.noMore;
+            }
+            return;
+          }
+
+          listBbm.addAll(data);
+          loadState.value = LoadState.idle;
+
+        case ErrorResult(:final message):
+          if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true)
+            Get.back();
+          loadState.value = LoadState.error;
+          dialogService.showError('Failed', message);
+      }
+    } catch (e, stacktrace) {
+      debugPrint('Satcktrace BBM $stacktrace');
+      if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true) Get.back();
+      loadState.value = LoadState.error;
+      dialogService.showError('Failed', 'Error => $e');
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   Future<void> getRit() async {
     if (isLoadingDialog.value) return;
     isLoadingDialog.value = true;
@@ -140,7 +201,7 @@ class HomeBbmController extends GetxController {
     }
   }
 
-  void addBbm(BbmEntitity bbm) async {
+  void addBbm(BbmEntity bbm) async {
     if (isLoadingDialog.value) return;
 
     if (_getEmptyMessage() != null) {
@@ -197,7 +258,7 @@ class HomeBbmController extends GetxController {
 
       switch (result) {
         case Success(:final data):
-          listBbm.add(bbm);
+          // listBbm.add(bbm);
           clearForm();
           clearImage();
 
@@ -207,7 +268,8 @@ class HomeBbmController extends GetxController {
 
           dialogService.showSuccessDefaultDialog(
             title: 'Success',
-            message: 'Berhasil Menyimpan BBM',
+            message:
+                'Berhasil Menyimpan BBM.\nSilakan refresh kembali untuk mendapatkan data terbaru',
             onPressed1: () {
               Get.back();
             },
@@ -353,12 +415,17 @@ class HomeBbmController extends GetxController {
     return null;
   }
 
-  Future<void> datePickerOnChanged(BuildContext context) async {
+  Future<void> datePickerOnChanged(
+    BuildContext context, {
+    bool isInput = true,
+  }) async {
     final format = DateFormat('dd MMMM yyyy');
     DateTime initialDate = DateTime.now();
 
-    if (date.isNotEmpty) {
+    if (isInput && date.isNotEmpty) {
       initialDate = format.parse(date.value);
+    } else {
+      initialDate = format.parse(dateList.value);
     }
 
     final selectedDate = await showDatePicker(
@@ -372,10 +439,35 @@ class HomeBbmController extends GetxController {
     );
 
     if (selectedDate != null) {
-      date.value = format.format(selectedDate);
-      selectedRit.value = '';
-      selectedRouteRit.value = '';
-      getRit();
+      if (isInput) {
+        date.value = format.format(selectedDate);
+        selectedRit.value = '';
+        selectedRouteRit.value = '';
+        getRit();
+      } else {
+        dateList.value = format.format(selectedDate);
+        getBbm(isRefresh: true);
+      }
+    }
+  }
+
+  void onWidgetScroll(ScrollController activeController) {
+    if (!activeController.hasClients) return;
+
+    final currentPixels = activeController.position.pixels;
+    final maxScroll = activeController.position.maxScrollExtent;
+
+    // DEBUG: Pantau angka ini di console saat Anda melakukan scroll
+    // debugPrint('Pixels: $currentPixels / Max: $maxScroll');
+
+    final canLoad = loadState.value == LoadState.idle;
+
+    // Jika canLoad bernilai false, pagination tidak akan berjalan.
+    // Pastikan setelah _getOrder() selesai, loadState.value dikembalikan ke LoadState.idle
+    if (canLoad && currentPixels >= maxScroll - 200) {
+      debugPrint('=== MEMANGGIL HALAMAN BERIKUTNYA ===');
+      currentPage.value++;
+      getBbm();
     }
   }
 }

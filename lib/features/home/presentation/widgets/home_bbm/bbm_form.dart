@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../core/theme/text_styles.dart';
@@ -16,12 +17,22 @@ class BbmForm extends StatefulWidget {
 
   final bool isPreviewMode;
 
+  final String? rit;
+  final String? routeRit;
   final String? isiAwal;
   final String? inputNopol;
   final String? date;
   final String? desc;
   final String? nominal;
   final String? paymentMethod;
+
+  final String? imagePathFront;
+  final String? imagePathAwalSegel;
+  final String? imagePathDispenserAwalPengisian;
+  final String? imagePathPengisianTangkiFull;
+  final String? imagePathDispenserAkhirPengisian;
+  final String? imagePathSegelBaru;
+  final String? imagePathNota;
 
   final List<XFile>? filesFront;
   final List<XFile>? filesAwalSegel;
@@ -35,12 +46,21 @@ class BbmForm extends StatefulWidget {
     super.key,
     required this.homeController,
     required this.isPreviewMode,
+    this.rit,
+    this.routeRit,
     this.isiAwal,
     this.inputNopol,
     this.date,
     this.desc,
     this.nominal,
     this.paymentMethod,
+    this.imagePathFront,
+    this.imagePathAwalSegel,
+    this.imagePathDispenserAwalPengisian,
+    this.imagePathPengisianTangkiFull,
+    this.imagePathDispenserAkhirPengisian,
+    this.imagePathSegelBaru,
+    this.imagePathNota,
     this.filesFront,
     this.filesAwalSegel,
     this.filesDispenserAwalPengisian,
@@ -96,6 +116,11 @@ class _BbmFormState extends State<BbmForm> {
       descController.text = widget.desc ?? '';
       nominalController.text = widget.nominal ?? '';
       paymentMethodController.text = widget.paymentMethod ?? '';
+
+      controller.selectedRouteRit.value = widget.routeRit ?? '-';
+
+      date.value =
+          widget.date ?? DateFormat('dd MMMM yyyy').format(DateTime.now());
 
       if (widget.filesFront != null && widget.filesFront!.isNotEmpty) {
         mediaFileListFront.value = widget.filesFront!;
@@ -186,63 +211,100 @@ class _BbmFormState extends State<BbmForm> {
             controller: paymentMethodController,
           ),
           const SizedBox(height: 15),
-          CustomImage().buildContentImage(
-            maxImage: 1,
-            title: 'Depan',
-            readOnly: isPreviewMode,
-            isPreview: isPreviewMode,
-            mediaFileList: mediaFileListFront,
-          ),
-          const SizedBox(height: 15),
-          CustomImage().buildContentImage(
-            maxImage: 1,
-            title: 'Awal Segel',
-            readOnly: isPreviewMode,
-            isPreview: isPreviewMode,
-            mediaFileList: mediaFilesAwalSegel,
-          ),
-          const SizedBox(height: 15),
-          CustomImage().buildContentImage(
-            maxImage: 1,
-            title: 'Dispenser Awal Pengisian(angka:0)',
-            readOnly: isPreviewMode,
-            isPreview: isPreviewMode,
-            mediaFileList: mediaFilesDispenserAwalPengisian,
-          ),
-          const SizedBox(height: 15),
-          CustomImage().buildContentImage(
-            maxImage: 1,
-            title: 'Pengisian Tangki Full',
-            readOnly: isPreviewMode,
-            isPreview: isPreviewMode,
-            mediaFileList: mediaFilesPengisianTangkiFull,
-          ),
-          const SizedBox(height: 15),
-          CustomImage().buildContentImage(
-            maxImage: 1,
-            title: 'Dispenser Akhir Pengisian',
-            readOnly: isPreviewMode,
-            isPreview: isPreviewMode,
-            mediaFileList: mediaFilesDispenserAkhirPengisian,
-          ),
-          const SizedBox(height: 15),
-          CustomImage().buildContentImage(
-            maxImage: 1,
-            title: 'Segel Baru',
-            readOnly: isPreviewMode,
-            isPreview: isPreviewMode,
-            mediaFileList: mediaFilesSegelBaru,
-          ),
-          const SizedBox(height: 15),
-          CustomImage().buildContentImage(
-            maxImage: 1,
-            title: 'Nota',
-            readOnly: isPreviewMode,
-            isPreview: isPreviewMode,
-            mediaFileList: mediaFilesNota,
-          ),
+          _buildContentImage(),
         ],
       ),
+    );
+  }
+
+  Widget _buildContentImage() {
+    if (widget.isPreviewMode) {
+      return _buildContentImageNetwork();
+    }
+    return _buildContentInputImage();
+  }
+
+  Widget _buildInputImage({
+    required String title,
+    required RxList<XFile> files,
+  }) {
+    return CustomImage().buildContentImage(
+      maxImage: 1,
+      title: title,
+      readOnly: isPreviewMode,
+      isPreview: isPreviewMode,
+      mediaFileList: files,
+    );
+  }
+
+  Widget _buildImageNetwork({required String title, String? pathImage}) {
+    return CustomImage().buildContentImageNetwork(
+      title: title,
+      images: pathImage?.isNotEmpty == true ? [pathImage ?? ''] : [],
+    );
+  }
+
+  Widget _buildContentImageNetwork() {
+    return Column(
+      children: [
+        _buildImageNetwork(title: 'Depan', pathImage: widget.imagePathFront),
+        const SizedBox(height: 15),
+        _buildImageNetwork(
+          title: 'Awal Segel',
+          pathImage: widget.imagePathAwalSegel,
+        ),
+        const SizedBox(height: 15),
+        _buildImageNetwork(
+          title: 'Dispenser Awal Pengisian(angka:0)',
+          pathImage: widget.imagePathDispenserAwalPengisian,
+        ),
+        const SizedBox(height: 15),
+        _buildImageNetwork(
+          title: 'Pengisian Tangki Full',
+          pathImage: widget.imagePathPengisianTangkiFull,
+        ),
+        const SizedBox(height: 15),
+        _buildImageNetwork(
+          title: 'Dispenser Akhir Pengisian',
+          pathImage: widget.imagePathDispenserAkhirPengisian,
+        ),
+        const SizedBox(height: 15),
+        _buildImageNetwork(
+          title: 'Segel Baru',
+          pathImage: widget.imagePathSegelBaru,
+        ),
+        const SizedBox(height: 15),
+        _buildImageNetwork(title: 'Nota', pathImage: widget.imagePathNota),
+      ],
+    );
+  }
+
+  Widget _buildContentInputImage() {
+    return Column(
+      children: [
+        _buildInputImage(title: 'Depan', files: mediaFileListFront),
+        const SizedBox(height: 15),
+        _buildInputImage(title: 'Awal Segel', files: mediaFilesAwalSegel),
+        const SizedBox(height: 15),
+        _buildInputImage(
+          title: 'Dispenser Awal Pengisian(angka:0)',
+          files: mediaFilesDispenserAwalPengisian,
+        ),
+        const SizedBox(height: 15),
+        _buildInputImage(
+          title: 'Pengisian Tangki Full',
+          files: mediaFilesPengisianTangkiFull,
+        ),
+        const SizedBox(height: 15),
+        _buildInputImage(
+          title: 'Dispenser Akhir Pengisian',
+          files: mediaFilesDispenserAkhirPengisian,
+        ),
+        const SizedBox(height: 15),
+        _buildInputImage(title: 'Segel Baru', files: mediaFilesSegelBaru),
+        const SizedBox(height: 15),
+        _buildInputImage(title: 'Nota', files: mediaFilesNota),
+      ],
     );
   }
 
@@ -294,56 +356,60 @@ class _BbmFormState extends State<BbmForm> {
                         ? const Color(0xFFf0f3ff)
                         : Colors.white,
                   ),
-                  child: DropdownButton<String>(
-                    isExpanded: true,
-                    value:
-                        controller.listRit.any(
-                          (element) =>
-                              element.city == controller.selectedRit.value,
-                        )
-                        ? controller.selectedRit.value
-                        : null,
-                    hint: Text(
-                      'Pilih RIT',
-                      style: TextStyles.basicTextStyle(
-                        fontFamily: GoogleFonts.hankenGrotesk().fontFamily,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                        letterSpacing: 0.48,
-                        color: const Color(0xFF9FA2B4),
-                      ),
-                    ),
-                    underline: Container(),
-                    items: controller.listRit
-                        .map(
-                          (element) => DropdownMenuItem<String>(
-                            value: element.city,
-                            child: Text(
-                              'RIT - ${element.city}',
-                              style: GoogleFonts.hankenGrotesk(
-                                color: Colors.black,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
-                                letterSpacing: 0.50,
-                              ),
-                            ),
+                  child: widget.isPreviewMode
+                      ? SizedBox(
+                          height: 45,
+                          child: Align(
+                            alignment: AlignmentGeometry.centerLeft,
+                            child: _buildTextDropdown(noRit: widget.rit ?? '-'),
                           ),
                         )
-                        .toList(),
-                    onChanged:
-                        widget.isPreviewMode || controller.listRit.isEmpty
-                        ? null
-                        : (value) {
-                            final selectedRit = controller.listRit.firstWhere(
-                              (element) => element.city == value,
-                            );
+                      : DropdownButton<String>(
+                          isExpanded: true,
+                          value:
+                              controller.listRit.any(
+                                (element) =>
+                                    element.city ==
+                                    controller.selectedRit.value,
+                              )
+                              ? controller.selectedRit.value
+                              : null,
+                          hint: Text(
+                            'Pilih RIT',
+                            style: TextStyles.basicTextStyle(
+                              fontFamily:
+                                  GoogleFonts.hankenGrotesk().fontFamily,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              letterSpacing: 0.48,
+                              color: const Color(0xFF9FA2B4),
+                            ),
+                          ),
+                          underline: Container(),
+                          items: controller.listRit
+                              .map(
+                                (element) => DropdownMenuItem<String>(
+                                  value: element.city,
+                                  child: _buildTextDropdown(
+                                    noRit: element.city,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged:
+                              widget.isPreviewMode || controller.listRit.isEmpty
+                              ? null
+                              : (value) {
+                                  final selectedRit = controller.listRit
+                                      .firstWhere(
+                                        (element) => element.city == value,
+                                      );
 
-                            controller.selectedRit.value = value ?? '';
-                            controller.selectedRouteRit.value = selectedRit
-                                .route
-                                .join(', ');
-                          },
-                  ),
+                                  controller.selectedRit.value = value ?? '';
+                                  controller.selectedRouteRit.value =
+                                      selectedRit.route.join(', ');
+                                },
+                        ),
                 ),
               ),
               Expanded(
@@ -364,6 +430,18 @@ class _BbmFormState extends State<BbmForm> {
           );
         }),
       ],
+    );
+  }
+
+  Widget _buildTextDropdown({required String noRit}) {
+    return Text(
+      'RIT - $noRit',
+      style: GoogleFonts.hankenGrotesk(
+        color: Colors.black,
+        fontSize: 15,
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.50,
+      ),
     );
   }
 

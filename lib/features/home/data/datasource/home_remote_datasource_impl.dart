@@ -20,6 +20,7 @@ import '../../../scan_product/data/models/response_model_post_item_product.dart'
 import '../../../scan_product/domain/params/post_product_param.dart';
 import '../../domain/params/isi_bbm_param.dart';
 import '../models/response_model_get_home.dart';
+import '../models/response_model_get_list_bbm.dart';
 import 'home_remote_datasource.dart';
 
 class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
@@ -129,6 +130,40 @@ class HomeRemoteDataSourceImpl implements HomeRemoteDataSource {
           'message': '',
           'data': [],
         });
+      }
+    } on DioException catch (e) {
+      throw HandleDioExceptions().handleDioError(e);
+    } catch (e) {
+      throw ServerException(message: '$e');
+    }
+  }
+
+  @override
+  Future<ResponseModelGetListBbm> getBbm(ParamsGetTransaction params) async {
+    try {
+      Map<String, String> queryParameter = {
+        if (params.q != null) 'q': '${params.q}',
+        if (params.limit != null) 'limit': '${params.limit}',
+        if (params.page != null) 'page': '${params.page}',
+        if (params.district != null) 'district': '${params.district}',
+        if (params.dateRit != null) 'date_rit': '${params.dateRit}',
+        if (params.sort != null) 'sort': '${params.sort}',
+      };
+
+      final response = await dioClient.get(
+        ApiEndpoints.getListBbm,
+        queryParameters: queryParameter,
+      );
+
+      // debugPrint('Data Home Transaction Remote DataSource: ${response.data['data']}');
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return ResponseModelGetListBbm.fromMap(response.data);
+      } else {
+        throw ServerException(
+          message: response.data['message'],
+          statusCode: response.statusCode ?? 500,
+        );
       }
     } on DioException catch (e) {
       throw HandleDioExceptions().handleDioError(e);
