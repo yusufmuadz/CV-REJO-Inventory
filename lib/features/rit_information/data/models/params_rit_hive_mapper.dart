@@ -1,6 +1,6 @@
 import 'package:camera/camera.dart';
 
-import 'post_rit_param.dart';
+import '../../domain/params/post_rit_param.dart';
 
 class ParamsRitHiveMapper {
   /// Entity -> Hive

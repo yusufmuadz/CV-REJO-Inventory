@@ -188,6 +188,7 @@ class DialogService {
     Color color2 = const Color(0xFF0c8ce8),
     VoidCallback? onPressed1,
     VoidCallback? onPressed2,
+    List<Widget>? actions,
   }) {
     return defaultDialog(
       height: 0.15,
@@ -201,6 +202,7 @@ class DialogService {
       color1: color1,
       color2: color2,
       actionsPadding: const EdgeInsets.all(16),
+      actions: actions,
       content: PopScope(
         canPop: barrierDismissible,
         child: Center(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get/get.dart';
+import 'package:hive_ce/hive.dart';
 
 import '../core/middlewares/session_manager.dart';
 // import '../core/network/connectivity_network.dart';
@@ -10,9 +11,12 @@ import '../core/services/aws_image_service.dart';
 import '../core/services/camera_service.dart';
 import '../core/services/contact_service.dart';
 import '../core/services/dialog_service.dart';
+import '../core/services/hive_service.dart';
 import '../core/services/location_stream_service.dart';
 import '../core/services/route_stack_service.dart';
 import '../core/services/storage_service.dart';
+import '../features/rit_information/data/local/local_photo_storage_service.dart';
+import '../features/rit_information/data/local/rit_local_datasource.dart';
 import '../modules/helpers/api_request_handler.dart';
 import '../modules/helpers/repository_request_handler.dart';
 import 'injection_datasource.dart';
@@ -71,6 +75,16 @@ class InitialBinding extends Bindings {
     Get.lazyPut<RepositoryRequestHandler>(
       () => RepositoryRequestHandler(),
       fenix: true,
+    );
+
+    // Khusus Untuk Simpan Data Keberangkatan & Handover
+    Get.lazyPut(() => LocalPhotoStorageService());
+
+    Get.lazyPut(
+      () => RitLocalDatasource(
+        hiveService: Get.find<HiveService>(),
+        photoStorage: Get.find<LocalPhotoStorageService>(),
+      ),
     );
 
     Get.lazyPut<ContactService>(() => ContactService(), fenix: true);

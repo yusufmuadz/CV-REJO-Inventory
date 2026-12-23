@@ -113,6 +113,48 @@ class CustomButton {
     );
   }
 
+  /// ===== TRIPLE BUTTON =====
+  static Widget tripleButton({
+    required String title1,
+    required String title2,
+    required String title3,
+    required Color color1,
+    required Color color2,
+    required Color color3,
+    required VoidCallback onPressed1,
+    required VoidCallback onPressed2,
+    required VoidCallback onPressed3,
+    bool isVisible = true,
+    Size? minimumSize,
+    Color? shadowColor,
+  }) {
+    return Column(
+      children: [
+        CustomButton.doubleButton(
+          title1: title1,
+          title2: title2,
+          color1: color1,
+          color2: color2,
+          onPressed1: onPressed1,
+          onPressed2: onPressed2,
+          minimumSize: minimumSize,
+          shadowColor: shadowColor,
+        ),
+        Visibility(visible: isVisible, child: const SizedBox(height: 10)),
+        Visibility(
+          visible: isVisible,
+          child: CustomButton.basicButton(
+            title: title3,
+            color: color3,
+            onPressed: onPressed3,
+            minimumSize: minimumSize,
+            shadowColor: shadowColor,
+          ),
+        ),
+      ],
+    );
+  }
+
   /// ===== BOTTOM BAR STYLE =====
   static Widget bottomBarStyle({required Widget child}) {
     return Container(

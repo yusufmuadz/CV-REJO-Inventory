@@ -12,6 +12,7 @@ import '../../../../core/services/dialog_service.dart';
 import '../../../../core/services/location_stream_service.dart';
 import '../../../../core/services/route_stack_service.dart';
 import '../../../../routes/app_pages.dart';
+import '../../../../shared/custom/custom_button.dart';
 import '../../../../utils/loading_custom.dart';
 import '../../../../utils/maps_utils.dart';
 import '../../../home/presentation/controllers/home_controller.dart';
@@ -20,6 +21,7 @@ import '../../../list_order/domain/entities/rit_list_entity.dart';
 import '../../../list_order/domain/params/get_transaction_param.dart';
 import '../../../list_order/presentation/controllers/enums/button_inv_enum.dart';
 import '../../../list_order/presentation/controllers/list_order_controller.dart';
+import '../../data/local/rit_local_datasource.dart';
 import '../../domain/entities/item_order_retur_entity.dart';
 import '../../domain/params/post_rit_param.dart';
 import '../../domain/params/post_save_retur_param.dart';
@@ -378,6 +380,39 @@ class RitController extends GetxController {
     );
   }
 
+  Future<void> saveToLocal({required ParamsRit data}) async {
+    try {
+      await Get.find<RitLocalDatasource>().save(data);
+
+      dialogService.showSuccessDefaultDialog(
+        title: 'Success',
+        message: 'Berhasil Menyimpan Data Ke Lokal',
+        onPressed1: () {
+          mediaFileList.clear();
+          mediaFileListKM.clear();
+          mediaFileListTangki.clear();
+          mediaFileListSJ.clear();
+          mediaFileListTransportMoney.clear();
+          mediaFileFrontTransport.value = XFile('');
+          mediaFileRightTransport.value = XFile('');
+          mediaFileBackTransport.value = XFile('');
+          mediaFileLeftTransport.value = XFile('');
+          kmController.clear();
+          mediaFileListInvoice.clear();
+          mediaFileRecipientMoneyRit.clear();
+          mediaFileRecipientBox.clear();
+
+          _arriveAtOffice();
+        },
+      );
+    } catch (e) {
+      _errorSaverOrder(
+        message: 'Gagal menyimpan data ke Lokal',
+        paramsToSave: data,
+      );
+    }
+  }
+
   Future<void> saveOrder() async {
     if (isLoading.value) return;
     debugPrint('${isRitAdaPenagihan.value}');
@@ -393,6 +428,8 @@ class RitController extends GetxController {
     }
 
     isLoading.value = true;
+
+    ParamsRit? paramsToSave;
 
     try {
       String date = tanggalRit.value;
@@ -429,42 +466,14 @@ class RitController extends GetxController {
         debugPrint('Date HandOver: $date');
       }
 
-      final result = await ritUseCase.call(
-        ParamsRit(
-          isArriveOffice: isArriveOffice,
-          recipient: recipientName.text,
-          rit: isDistrictSelected.value,
-          dateRit: date,
-          routeRit: routeRit.value,
-          notaRoute: notaRoute.value,
-          lat: lat,
-          long: long,
-          km: kmController.text,
-          isRitAdaPenagihan: isRitAdaPenagihan.value,
-          kmImage: mediaFileListKM.isEmpty ? XFile('') : mediaFileListKM[0],
-          tankTruckImage: mediaFileListTangki.isEmpty
-              ? XFile('')
-              : mediaFileListTangki[0],
-          frontTruckImage: mediaFileFrontTransport.value,
-          rightTruckImage: mediaFileRightTransport.value,
-          backTruckImage: mediaFileBackTransport.value,
-          leftTruckImage: mediaFileLeftTransport.value,
-          overAllTruckImage: mediaFileFrontTransport.value, //mediaFileList[0],
-          travelDocImage: mediaFileListSJ.isEmpty
-              ? XFile('')
-              : mediaFileListSJ[0],
-          pocketImage: mediaFileListTransportMoney.isEmpty
-              ? XFile('')
-              : mediaFileListTransportMoney[0],
-          receiptMoneyImage: mediaFileRecipientMoneyRit.isEmpty
-              ? XFile('')
-              : mediaFileRecipientMoneyRit[0],
-          fileBoxImage: mediaFileRecipientBox.isEmpty
-              ? XFile('')
-              : mediaFileRecipientBox[0],
-          invoiceImages: mediaFileListInvoice,
-        ),
+      paramsToSave = _buildParamsRit(
+        isArriveOffice: isArriveOffice,
+        date: date,
+        lat: lat,
+        long: long,
       );
+
+      final result = await ritUseCase.call(paramsToSave);
 
       switch (result) {
         case Success(:final data):
@@ -532,43 +541,43 @@ class RitController extends GetxController {
           );
 
         case ErrorResult(:final message):
-          if (Get.isDialogOpen == true) Get.back();
-          dialogService.showError(
-            'Failed',
-            message,
-            singleButton: false,
-            titleButton1: 'Kembali',
-            titleButton2: 'Ulangi',
-            color2: const Color(0xFF2ED471),
-            onPressed1: () {
-              if (Get.isDialogOpen == true) Get.back();
-            },
-            onPressed2: () {
-              if (Get.isDialogOpen == true) Get.back();
-              saveOrder();
-            },
-          );
+          _errorSaverOrder(message: message, paramsToSave: paramsToSave);
       }
     } catch (e) {
-      if (Get.isDialogOpen == true) Get.back();
-      dialogService.showError(
-        'Failed',
-        '$e',
-        singleButton: false,
-        titleButton1: 'Kembali',
-        titleButton2: 'Ulangi',
-        color2: const Color(0xFF2ED471),
-        onPressed1: () {
-          if (Get.isDialogOpen == true) Get.back();
-        },
-        onPressed2: () {
-          if (Get.isDialogOpen == true) Get.back();
-          saveOrder();
-        },
-      );
+      _errorSaverOrder(message: '$e', paramsToSave: paramsToSave);
     } finally {
       isLoading.value = false;
     }
+  }
+
+  void _errorSaverOrder({required String message, ParamsRit? paramsToSave}) {
+    if (Get.isDialogOpen == true) Get.back();
+    dialogService.showError(
+      'Failed',
+      message,
+      actions: [
+        CustomButton.tripleButton(
+          title1: 'Kembali',
+          title2: 'Ulangi',
+          title3: 'Simpan ke Local',
+          color1: Colors.red,
+          color2: const Color(0xFF2ED471),
+          color3: const Color(0xFF0c8ce8),
+          isVisible: buttonRIT.value == EnumButtonRIT.buttonSaveDoc,
+          onPressed1: () {
+            if (Get.isDialogOpen == true) Get.back();
+          },
+          onPressed2: () {
+            if (Get.isDialogOpen == true) Get.back();
+            saveOrder();
+          },
+          onPressed3: () async {
+            if (paramsToSave == null) return;
+            await saveToLocal(data: paramsToSave);
+          },
+        ),
+      ],
+    );
   }
 
   Future<void> saveHandoverCollector() async {
@@ -722,6 +731,54 @@ class RitController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  ParamsRit _buildParamsRit({
+    required bool isArriveOffice,
+    required String date,
+    required String lat,
+    required String long,
+  }) {
+    return ParamsRit(
+      isArriveOffice: isArriveOffice,
+      recipient: recipientName.text,
+      rit: isDistrictSelected.value,
+      dateRit: date,
+      routeRit: routeRit.value,
+      notaRoute: notaRoute.value,
+      lat: lat,
+      long: long,
+      km: kmController.text,
+      isRitAdaPenagihan: isRitAdaPenagihan.value,
+
+      kmImage: mediaFileListKM.isEmpty ? XFile('') : mediaFileListKM[0],
+
+      tankTruckImage: mediaFileListTangki.isEmpty
+          ? null
+          : mediaFileListTangki[0],
+
+      frontTruckImage: mediaFileFrontTransport.value,
+      rightTruckImage: mediaFileRightTransport.value,
+      backTruckImage: mediaFileBackTransport.value,
+      leftTruckImage: mediaFileLeftTransport.value,
+      overAllTruckImage: mediaFileFrontTransport.value,
+
+      travelDocImage: mediaFileListSJ.isEmpty ? null : mediaFileListSJ[0],
+
+      pocketImage: mediaFileListTransportMoney.isEmpty
+          ? null
+          : mediaFileListTransportMoney[0],
+
+      receiptMoneyImage: mediaFileRecipientMoneyRit.isEmpty
+          ? null
+          : mediaFileRecipientMoneyRit[0],
+
+      fileBoxImage: mediaFileRecipientBox.isEmpty
+          ? null
+          : mediaFileRecipientBox[0],
+
+      invoiceImages: mediaFileListInvoice,
+    );
   }
 
   Future<void> saveSortingPODummy() async {
