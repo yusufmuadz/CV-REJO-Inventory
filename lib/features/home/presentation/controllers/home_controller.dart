@@ -1,16 +1,28 @@
+import 'dart:async';
+
+import 'package:camera/camera.dart';
 import 'package:cv_rejo/core/middlewares/app_role.dart';
 import 'package:cv_rejo/features/home/domain/usecases/get_home_usecase.dart';
 import 'package:cv_rejo/routes/app_pages.dart';
+import 'package:cv_rejo/utils/loading_custom.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../../../../core/result/result_custom.dart';
 import '../../../../core/services/cache_service.dart';
 import '../../../../core/services/dialog_service.dart';
 import '../../../../core/services/location_stream_service.dart';
 import '../../../../core/services/route_stack_service.dart';
 import '../../../../modules/domain/usecases/app/app_usecase.dart';
+import '../../../../shared/custom/custom_button.dart';
+import '../../../../shared/images/custom_image.dart';
+import '../../../../shared/text_field/textfield_shared.dart';
+import '../../../list_order/domain/usecases/list_order_usecase.dart';
+import '../../../rit_information/data/local/rit_local_datasource.dart';
+import '../../../rit_information/domain/params/post_rit_param.dart';
+import '../../../rit_information/domain/usecases/rit_usecase.dart';
 import 'home_bbm_controller.dart';
 import 'home_collector_controller.dart';
 import 'home_driver_offline_controller.dart';
@@ -25,10 +37,16 @@ import 'home_transactions_controller.dart';
 class HomeController extends GetxController with WidgetsBindingObserver {
   final GetHomeUseCase homeUseCase;
   final AppUseCase appUseCase;
+  final RitUseCase ritUseCase;
 
-  HomeController({required this.homeUseCase, required this.appUseCase});
+  HomeController({
+    required this.homeUseCase,
+    required this.appUseCase,
+    required this.ritUseCase,
+  });
 
   final isLoading = false.obs;
+  final isLoadingSaveOffline = false.obs;
 
   final dialogService = Get.find<DialogService>();
   final cacheService = Get.find<CacheService>();
@@ -144,10 +162,14 @@ class HomeController extends GetxController with WidgetsBindingObserver {
 
   void onRefreshTransaction() {
     if (isLoading.value) return;
-    _initializeAllData();
+    _onRefreshData();
   }
 
-  void _initializeAllData() {
+  void _initializeAllData() async {
+    await checkOfflineData();
+  }
+
+  void _onRefreshData() {
     getLocalRit();
     homeTransactionsController.getHomeData();
     // homeTransactionsController.getOrder(isRefresh: true);
@@ -190,26 +212,207 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     dialogService.showSuccessSnackbar('Berhasil Menghapus Cache');
   }
 
+  Future<void> checkOfflineData() async {
+    final data = Get.find<RitLocalDatasource>().get();
+
+    debugPrint('CHECK OFFLINE DATA');
+
+    if (data != null) {
+      Widget buildTitle({required String title}) {
+        return Text(
+          title,
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            letterSpacing: 0.38,
+          ),
+        );
+      }
+
+      Widget buildImage({
+        required String title,
+        int? maxImage,
+        XFile? file,
+        RxList<XFile>? mediaFileList,
+      }) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          child: CustomImage().buildContentImage(
+            readOnly: true,
+            isPreview: true,
+            title: title,
+            maxImage: maxImage,
+            mediaFileList: mediaFileList ?? <XFile>[file ?? XFile('')].obs,
+          ),
+        );
+      }
+
+      if (Get.isDialogOpen == true) Get.back();
+      isLoading.value = false;
+
+      dialogService.defaultDialog(
+        height: .65,
+        title: 'Offline Data Handover',
+        barrierDismissible: false,
+        singleButton: true,
+        titleButton1: 'Simpan ke Server',
+        color1: const Color(0xFF2ED471),
+        onPressed1: () => saveHandoverDriver(paramsToSave: data),
+        insetPadding: EdgeInsets.symmetric(horizontal: 16),
+        contentPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+        content: Obx(() {
+          if (isLoadingSaveOffline.value) {
+            return const LoadingView();
+          }
+          return ListView(
+            children: [
+              buildTitle(title: 'Nama Penerima Berkas'),
+              const SizedBox(height: 10),
+              SharedTextField(
+                readOnly: true,
+                controller: TextEditingController(text: data.recipient),
+                hintText: '-',
+              ),
+              const SizedBox(height: 10),
+              buildImage(title: 'KM kendaraan', file: data.kmImage),
+              buildTitle(title: 'KM kendaraan'),
+              const SizedBox(height: 10),
+              SharedTextField(
+                readOnly: true,
+                controller: TextEditingController(text: data.km),
+                hintText: '-',
+              ),
+              const SizedBox(height: 10),
+              buildImage(
+                title: 'kendaraan',
+                maxImage: 4,
+                mediaFileList: <XFile>[
+                  data.frontTruckImage ?? XFile(''),
+                  data.rightTruckImage ?? XFile(''),
+                  data.backTruckImage ?? XFile(''),
+                  data.leftTruckImage ?? XFile(''),
+                ].obs,
+              ),
+              Visibility(
+                visible: AppRole.isDriver,
+                child: buildImage(
+                  title: 'Tangki Bahan Bakar dan Foto Segel',
+                  file: data.tankTruckImage,
+                ),
+              ),
+              buildImage(
+                title: 'Invoice/Surat Jalan',
+                file: data.travelDocImage,
+              ),
+              buildImage(
+                title: 'Bukti Transfer/Uang Cash Pembayaran',
+                file: data.pocketImage,
+              ),
+              Visibility(
+                visible: AppRole.isDriver,
+                child: buildImage(
+                  title: 'Penggunaan Uang Perjalanan',
+                  file: data.receiptMoneyImage,
+                ),
+              ),
+              buildImage(title: 'Kotak Berkas', file: data.fileBoxImage),
+              buildTitle(title: 'Lokasi'),
+              const SizedBox(height: 10),
+              SharedTextField(
+                readOnly: true,
+                onTap: () {
+                  debugPrint('TEST');
+                },
+                controller: TextEditingController(
+                  text: '${data.lat},${data.long}',
+                ),
+                suffixIcon: const Icon(
+                  Icons.arrow_forward_rounded,
+                  // color: Colors.blue,
+                ),
+                hintText: '-',
+              ),
+            ],
+          );
+        }),
+      );
+      return;
+    }
+
+    _onRefreshData();
+  }
+
+  Future<void> saveHandoverDriverTest({ParamsRit? paramsToSave}) async {
+    if (isLoadingSaveOffline.value) return;
+
+    isLoadingSaveOffline.value = true;
+
+    Timer.periodic(const Duration(seconds: 3), (Timer timer) async {
+      await Get.find<RitLocalDatasource>().delete();
+      isLoadingSaveOffline.value = false;
+    });
+  }
+
+  Future<void> saveHandoverDriver({ParamsRit? paramsToSave}) async {
+    if (isLoadingSaveOffline.value) return;
+
+    isLoadingSaveOffline.value = true;
+    try {
+      if (paramsToSave == null) {
+        dialogService.showErrorSnackbar(
+          title: 'Gagal!',
+          'Tidak ditemukan data offline untuk dikirim.',
+        );
+        return;
+      }
+
+      final result = await ritUseCase.call(paramsToSave);
+
+      switch (result) {
+        case Success(:final data):
+          debugPrint('Data Save Order: $data');
+          await Get.find<RitLocalDatasource>().delete();
+
+          if (Get.isDialogOpen == true) Get.back();
+
+          dialogService.showSuccessDefaultDialog(
+            title: 'Success',
+            message: 'Berhasil Menyimpan Data',
+            onPressed1: () async {
+              if (Get.isDialogOpen == true) Get.back();
+            },
+          );
+
+        case ErrorResult(:final message):
+          _popupError(message: message);
+      }
+    } catch (e) {
+      _popupError(message: '$e');
+    } finally {
+      isLoadingSaveOffline.value = false;
+    }
+  }
+
+  void _popupError({required String message, ParamsRit? paramsToSave}) {
+    dialogService.showError(
+      'Failed',
+      message,
+      singleButton: false,
+      titleButton1: 'Kembali',
+      titleButton2: 'Ulangi',
+      color2: const Color(0xFF2ED471),
+      onPressed1: () {
+        if (Get.isDialogOpen == true) Get.back();
+      },
+      onPressed2: () async {
+        if (Get.isDialogOpen == true) Get.back();
+        saveHandoverDriver(paramsToSave: paramsToSave);
+      },
+    );
+  }
+
   void routeToSortingPO() {
-    // getLocalRit();
-
-    // if (rit.value.isNotEmpty) {
-    //   Get.toNamed(
-    //     Routes.RIT_INFORMATION,
-    //     arguments: {
-    //       // 'invoice': invoice,
-    //       'city': rit.value,
-    //       'colorRit': colorRit.value,
-    //       'tanggalRit': tanggalRit.value,
-    //       'routeRit': routeRit.value,
-    //       'routeFrom': 'home',
-    //       'isRitToday': true,
-    //       'isSisipan': true,
-    //     },
-    //   );
-    //   return;
-    // }
-
     Get.toNamed(
       Routes.LIST_ORDER,
       arguments: {'routeFrom': 'home', 'isRitToday': true, 'isSisipan': true},
@@ -228,18 +431,7 @@ class HomeController extends GetxController with WidgetsBindingObserver {
   }
 
   void routeTo({bool ritToday = true}) {
-    // Get.toNamed(
-    //   Routes.DETAIL_ORDER,
-    //   arguments: {
-    //     'invoice': '01SL20260800566',
-    //     'routeFrom': 'listOrder',
-    //     'take_it_order': true,
-    //     'status_checker2': 'completed',
-    //     'status_po': 'ongoing',
-    //   },
-    // );
     final invoice = GetStorage().read('noInvoice') ?? '';
-    // getLocalRit();
 
     if (AppRole.isDriver && rit.value.isNotEmpty && invoice.isNotEmpty) {
       final statusDriver = GetStorage().read('status_driver') ?? '';
@@ -281,10 +473,6 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     }
 
     debugPrint('ROUTE RIT: ${routeRit.value}');
-
-    // GetStorage().remove('routeRit');
-    // GetStorage().remove('buttonINV');
-    // return;
 
     GetStorage().remove('noInvoice');
 

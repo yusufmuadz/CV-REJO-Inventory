@@ -11,6 +11,7 @@ class ParamsRit {
   final String km;
   final String? lat;
   final String? long;
+  final String? dateTimeSave;
   final XFile kmImage;
   final XFile? frontTruckImage;
   final XFile? backTruckImage;
@@ -35,6 +36,7 @@ class ParamsRit {
     this.notaRoute,
     this.lat,
     this.long,
+    this.dateTimeSave,
     required this.km,
     required this.kmImage,
     this.frontTruckImage,

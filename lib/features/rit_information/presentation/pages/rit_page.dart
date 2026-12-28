@@ -348,7 +348,8 @@ class RitPage extends GetView<RitController> {
         RitDialog().inputRetur(controller: controller);
       },
       onPressed2: () {
-        if (AppRole.isCollector) {
+        if (AppRole.isCollector ||
+            (AppRole.isDriver && controller.isRitAdaPenagihan.value)) {
           controller.startLocation();
         }
         // controller.dialogService.showErrorSnackbar(

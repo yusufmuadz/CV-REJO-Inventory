@@ -396,10 +396,13 @@ class DialogService {
                 color: Colors.black87,
               ),
         ),
-        content: SizedBox(
-          height: Get.height * height,
-          width: Get.width * width,
-          child: content,
+        content: PopScope(
+          canPop: barrierDismissible,
+          child: SizedBox(
+            height: Get.height * height,
+            width: Get.width * width,
+            child: content,
+          ),
         ),
         actions:
             actions ??

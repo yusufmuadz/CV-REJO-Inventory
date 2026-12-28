@@ -126,6 +126,7 @@ class CustomButton {
     required VoidCallback onPressed3,
     bool isVisible = true,
     Size? minimumSize,
+    Size? minimumSize3,
     Color? shadowColor,
   }) {
     return Column(
@@ -140,14 +141,14 @@ class CustomButton {
           minimumSize: minimumSize,
           shadowColor: shadowColor,
         ),
-        Visibility(visible: isVisible, child: const SizedBox(height: 10)),
+        Visibility(visible: isVisible, child: const SizedBox(height: 5)),
         Visibility(
           visible: isVisible,
           child: CustomButton.basicButton(
             title: title3,
             color: color3,
             onPressed: onPressed3,
-            minimumSize: minimumSize,
+            minimumSize: minimumSize3,
             shadowColor: shadowColor,
           ),
         ),

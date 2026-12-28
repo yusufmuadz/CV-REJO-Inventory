@@ -109,4 +109,21 @@ class RitLocalDatasource {
 
     return ParamsRitHiveMapper.fromHive(data);
   }
+
+  Future<void> delete() async {
+    final data = _hiveService.read<Map<dynamic, dynamic>>(
+      HiveKeys.paramsRitDriver,
+    );
+
+    if (data == null) return;
+
+    // Ambil seluruh path foto.
+    final imagePaths = ParamsRitHiveMapper.getImagePaths(data);
+
+    // Hapus foto dari Directory.
+    await _photoStorage.deleteAll(imagePaths);
+
+    // Hapus metadata dari Hive.
+    await _hiveService.delete(HiveKeys.paramsRitDriver);
+  }
 }

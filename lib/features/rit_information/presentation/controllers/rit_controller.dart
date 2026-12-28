@@ -6,7 +6,6 @@ import 'package:camera/camera.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/middlewares/app_role.dart';
-import '../../../../core/services/location_service.dart';
 import '../../../../core/result/result_custom.dart';
 import '../../../../core/services/dialog_service.dart';
 import '../../../../core/services/location_stream_service.dart';
@@ -383,6 +382,7 @@ class RitController extends GetxController {
   Future<void> saveToLocal({required ParamsRit data}) async {
     try {
       await Get.find<RitLocalDatasource>().save(data);
+      if (Get.isDialogOpen == true) Get.back();
 
       dialogService.showSuccessDefaultDialog(
         title: 'Success',
@@ -402,7 +402,7 @@ class RitController extends GetxController {
           mediaFileRecipientMoneyRit.clear();
           mediaFileRecipientBox.clear();
 
-          _arriveAtOffice();
+          _arriveAtOffice(isOfflline: true);
         },
       );
     } catch (e) {
@@ -486,7 +486,7 @@ class RitController extends GetxController {
           dialogService.showSuccessDefaultDialog(
             title: 'Success',
             message: 'Berhasil Menyimpan Data',
-            onPressed1: () {
+            onPressed1: () async {
               mediaFileList.clear();
               mediaFileListKM.clear();
               mediaFileListTangki.clear();
@@ -559,10 +559,11 @@ class RitController extends GetxController {
         CustomButton.tripleButton(
           title1: 'Kembali',
           title2: 'Ulangi',
-          title3: 'Simpan ke Local',
+          title3: 'Simpan ke Lokal',
           color1: Colors.red,
           color2: const Color(0xFF2ED471),
-          color3: const Color(0xFF0c8ce8),
+          color3: const Color(0xFF2563EB),
+          minimumSize3: Size(Get.width, 40),
           isVisible: buttonRIT.value == EnumButtonRIT.buttonSaveDoc,
           onPressed1: () {
             if (Get.isDialogOpen == true) Get.back();
@@ -748,6 +749,7 @@ class RitController extends GetxController {
       notaRoute: notaRoute.value,
       lat: lat,
       long: long,
+      dateTimeSave: DateTime.now().toIso8601String(),
       km: kmController.text,
       isRitAdaPenagihan: isRitAdaPenagihan.value,
 
@@ -999,7 +1001,7 @@ class RitController extends GetxController {
     return null;
   }
 
-  void _arriveAtOffice() {
+  void _arriveAtOffice({bool isOfflline = false}) {
     GetStorage().remove('noInvoice');
     GetStorage().remove('city');
     GetStorage().remove('colorRit');
@@ -1025,6 +1027,8 @@ class RitController extends GetxController {
         arguments: {'routeFrom': 'endingOrder', 'isRitToday': isRitToday.value},
       );
     }
+
+    if (isOfflline) homeController.checkOfflineData();
 
     ///// ========== KE HALAMAN LIST RIT =========== /////
 

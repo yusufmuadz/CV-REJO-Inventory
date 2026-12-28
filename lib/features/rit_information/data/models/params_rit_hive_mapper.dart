@@ -71,4 +71,43 @@ class ParamsRitHiveMapper {
           .toList(),
     );
   }
+
+  static List<String> getImagePaths(Map<dynamic, dynamic> data) {
+    final paths = <String>[];
+
+    const imageKeys = [
+      'kmImage',
+      'frontTruckImage',
+      'backTruckImage',
+      'rightTruckImage',
+      'leftTruckImage',
+      'overAllTruckImage',
+      'tankTruckImage',
+      'pocketImage',
+      'travelDocImage',
+      'receiptMoneyImage',
+      'fileBoxImage',
+      'fileBuktiBayar',
+    ];
+
+    for (final key in imageKeys) {
+      final path = data[key]?.toString();
+
+      if (path != null && path.isNotEmpty) {
+        paths.add(path);
+      }
+    }
+
+    final invoices = data['invoiceImages'] as List?;
+
+    if (invoices != null) {
+      for (final path in invoices) {
+        if (path != null && path.toString().isNotEmpty) {
+          paths.add(path.toString());
+        }
+      }
+    }
+
+    return paths;
+  }
 }

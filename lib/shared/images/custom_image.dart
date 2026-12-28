@@ -14,12 +14,16 @@ import '../../features/rit_information/presentation/controllers/rit_controller.d
 import 'custom_grid_image_network.dart';
 
 class CustomImage {
-  Widget buildTitle({required String title, bool isNotOptional = true}) {
+  Widget buildTitle({
+    required String title,
+    bool readOnly = false,
+    bool isNotOptional = true,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Unggah Foto $title',
+          '${!readOnly ? 'Unggah ' : ''}Foto $title',
           style: GoogleFonts.hankenGrotesk(
             color: Colors.black,
             fontSize: 15,
@@ -28,7 +32,7 @@ class CustomImage {
           ),
         ),
         Visibility(
-          visible: isNotOptional,
+          visible: !readOnly && isNotOptional,
           child: Text(
             '*Upload minimal 1 foto',
             style: GoogleFonts.hankenGrotesk(
@@ -298,24 +302,29 @@ class CustomImage {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Visibility(
-          visible: mediaFileList.isNotEmpty && !readOnly,
+          visible: mediaFileList.isNotEmpty,
           child: Container(
             margin: EdgeInsets.only(bottom: isMessage ? 10 : 20),
             child: Row(
               children: [
-                Expanded(child: buildTitle(title: title)),
-                Container(
-                  alignment: Alignment.centerRight,
-                  margin: const EdgeInsets.only(top: 10),
-                  child: InkWell(
-                    onTap: () => clearAllImages(mediaFileList),
-                    child: const Text(
-                      'Hapus Semua',
-                      style: TextStyle(
-                        color: Colors.red,
-                        fontSize: 12,
-                        fontFamily: 'Inter',
-                        fontWeight: FontWeight.w600,
+                Expanded(
+                  child: buildTitle(title: title, readOnly: readOnly),
+                ),
+                Visibility(
+                  visible: !readOnly,
+                  child: Container(
+                    alignment: Alignment.centerRight,
+                    margin: const EdgeInsets.only(top: 10),
+                    child: InkWell(
+                      onTap: () => clearAllImages(mediaFileList),
+                      child: const Text(
+                        'Hapus Semua',
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: 12,
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -345,6 +354,7 @@ class CustomImage {
             isPreview: isPreview,
             maxImage: maxImage ?? 2,
             mediaFileList: mediaFileList,
+            plusLength: isPreview ? 0 : null,
             onAdd: () {
               if (readOnly) return;
               selectImage(null, mediaFileList);

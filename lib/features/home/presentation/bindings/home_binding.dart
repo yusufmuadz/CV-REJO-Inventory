@@ -26,6 +26,7 @@ class HomeBinding extends Bindings {
       () => HomeController(
         homeUseCase: Get.find<GetHomeUseCase>(),
         appUseCase: Get.find<AppUseCase>(),
+        ritUseCase: Get.find<RitUseCase>(),
       ),
     );
 
