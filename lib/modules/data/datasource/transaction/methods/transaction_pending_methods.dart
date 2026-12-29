@@ -83,7 +83,7 @@ extension TransactionPendingMethods on TransactionRemoteDataSourceImpl {
 
       files['$prefix$index'] = await MultipartFile.fromFile(
         images[i].path,
-        filename: '$prefix$index.jpg',
+        filename: '$prefix$index.webp',
       );
     }
 

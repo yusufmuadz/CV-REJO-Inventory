@@ -90,7 +90,7 @@ class ScanRemoteDataSourceImpl implements ScanRemoteDataSource {
 
       photoFields[fieldName] = await MultipartFile.fromFile(
         images[i].path,
-        filename: '$fieldName.jpg',
+        filename: '$fieldName.webp',
       );
     }
 

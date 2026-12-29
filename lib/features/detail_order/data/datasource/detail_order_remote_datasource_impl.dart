@@ -91,13 +91,13 @@ class DetailOrderRemoteDataSourceImpl implements DetailOrderRemoteDataSource {
         'qty': params.qty,
         'foto1': await MultipartFile.fromFile(
           params.images![0].path,
-          filename: 'foto1.jpg', // ⬅️ selalu tambahkan filename
+          filename: 'foto1.webp', // ⬅️ selalu tambahkan filename
         ),
         // Collection if: hanya masuk ke map kalau kondisi true
         if (params.images!.length > 1)
           'foto2': await MultipartFile.fromFile(
             params.images![1].path,
-            filename: 'foto2.jpg',
+            filename: 'foto2.webp',
           ),
       });
 
@@ -117,16 +117,17 @@ class DetailOrderRemoteDataSourceImpl implements DetailOrderRemoteDataSource {
       //   'Data POST Item Product Remote DataSource: Barcode ${params.barcode}\nInvoice ${params.invoice}\nQty ${params.qty}\nRole ${params.role}',
       // );
 
-      final response = await dioClient.post(
-        apiEndpoint,
-        data: formData,
-        // headers: {
-        //   'Accept': 'application/json',
-        //   'Content-Type': 'application/json',
-        //   'Authorization':
-        //       'Bearer qKUaHggXv9qO/tzRcBc0UFpyK3RNRVZIZWlIU256azhYTDJaTFNsUk02WDdZbHY0UDNLb2hncnBQUmQyQjlTaU0rcC9laVFZVVVobkFIOE8xR2xWdmxVdlhSdmg0SldHVk01QnBIcld4ekFxalcyendpSkRzUW5KcHNRelhwckFUSUk1Q0dlZENvbWptaG1rWkZhVEh6bzZRb1g1K3gzcE5oa0dUUWFTRnhqMUxwcGp2THNaeG5GWHJRVFM5WHgzczdGS2NpdWl6NDBiWEh5cw==',
-        // },
-      );
+      final response = await dioClient.post(apiEndpoint, data: formData);
+      // response = await dioClient.testPost(
+      //   apiEndpoint,
+      //   data: formData,
+      //   headers: {
+      //     'Accept': 'application/json',
+      //     'Content-Type': 'application/json',
+      //     'Authorization':
+      //         'Bearer ReVQ8OOgAQXRqvSv1hG1QlRPSXR1YWczQXRwYnN0bVBTTFJES2E3Tm5aY29KNkZGU0JqRXV4NWJNaGRzR3YxM3hyN2Fnb21aZ25UMFREYW9uS1VFdlNwQ2srdE5XSjdDbzFWdDF2TWJQdEY3MU1CbFdZQ3VJSE9WQWFlOFFmT1IxOEtWRXgzZmZrQ0lhMS9LZzNNSjVFRi9kM00wM0JRR0RHb202WDNFV3FEcGtsckc0YXJjUlVUNDZmd1U0KzIweXBlZGZ4ZnpObjRneEQ3Yg==',
+      //   },
+      // );
 
       // debugPrint('Data POST Item Product Remote DataSource: ${response.data}');
 

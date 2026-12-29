@@ -62,7 +62,7 @@ extension TransactionArmadaMethods on TransactionRemoteDataSourceImpl {
     for (final (image, fieldName) in images) {
       files[fieldName] = await MultipartFile.fromFile(
         image.path,
-        filename: '$fieldName.jpg',
+        filename: '$fieldName.webp',
       );
     }
 

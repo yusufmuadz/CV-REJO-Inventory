@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../core/result/result_custom.dart';
 import '../../../../core/services/cache_service.dart';
@@ -19,6 +20,7 @@ import '../../../../modules/domain/usecases/app/app_usecase.dart';
 import '../../../../shared/custom/custom_button.dart';
 import '../../../../shared/images/custom_image.dart';
 import '../../../../shared/text_field/textfield_shared.dart';
+import '../../../../utils/maps_utils.dart';
 import '../../../list_order/domain/usecases/list_order_usecase.dart';
 import '../../../rit_information/data/local/rit_local_datasource.dart';
 import '../../../rit_information/domain/params/post_rit_param.dart';
@@ -218,6 +220,10 @@ class HomeController extends GetxController with WidgetsBindingObserver {
     debugPrint('CHECK OFFLINE DATA');
 
     if (data != null) {
+      final savedAt = data.dateTimeSave != null
+          ? DateTime.tryParse(data.dateTimeSave!)
+          : null;
+
       Widget buildTitle({required String title}) {
         return Text(
           title,
@@ -322,7 +328,13 @@ class HomeController extends GetxController with WidgetsBindingObserver {
               SharedTextField(
                 readOnly: true,
                 onTap: () {
-                  debugPrint('TEST');
+                  // Get.back();
+                  // debugPrint('DATE TIMA SAVE => ${data.dateTimeSave}');
+                  MapsUtils.openMaps(
+                    latitude: data.lat,
+                    longitude: data.long,
+                    dialogService: dialogService,
+                  );
                 },
                 controller: TextEditingController(
                   text: '${data.lat},${data.long}',
@@ -330,6 +342,22 @@ class HomeController extends GetxController with WidgetsBindingObserver {
                 suffixIcon: const Icon(
                   Icons.arrow_forward_rounded,
                   // color: Colors.blue,
+                ),
+                hintText: '-',
+              ),
+              const SizedBox(height: 10),
+              buildTitle(title: 'Waktu'),
+              const SizedBox(height: 10),
+              SharedTextField(
+                readOnly: true,
+                // onTap: () {
+                //   Get.back();
+                //   debugPrint('DATE TIMA SAVE => ${data.dateTimeSave}');
+                // },
+                controller: TextEditingController(
+                  text: savedAt != null
+                      ? DateFormat('dd MMMM yyyy, HH:mm:ss').format(savedAt)
+                      : '-',
                 ),
                 hintText: '-',
               ),

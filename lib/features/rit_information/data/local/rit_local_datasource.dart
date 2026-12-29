@@ -47,6 +47,7 @@ class RitLocalDatasource {
         km: params.km,
         lat: params.lat,
         long: params.long,
+        dateTimeSave: params.dateTimeSave,
 
         kmImage: await savePhoto(params.kmImage, 'km'),
 

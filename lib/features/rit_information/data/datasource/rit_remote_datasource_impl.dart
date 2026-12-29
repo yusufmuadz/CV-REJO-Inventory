@@ -197,13 +197,13 @@ class RitRemoteDataSourceImpl implements RitRemoteDataSource {
         'long': params.long,
         'file1': await MultipartFile.fromFile(
           params.images[0].path,
-          filename: 'file1.jpg', // ⬅️ selalu tambahkan filename
+          filename: 'file1.webp', // ⬅️ selalu tambahkan filename
         ),
         // Collection if: hanya masuk ke map kalau kondisi true
         if (params.images.length > 1)
           'file2': await MultipartFile.fromFile(
             params.images[1].path,
-            filename: 'file2.jpg',
+            filename: 'file2.webp',
           ),
       });
 

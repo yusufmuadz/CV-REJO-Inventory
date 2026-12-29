@@ -16,6 +16,7 @@ class ParamsRitHiveMapper {
       'km': data.km,
       'lat': data.lat,
       'long': data.long,
+      'dateTimeSave': data.dateTimeSave,
 
       'kmImage': data.kmImage.path,
       'frontTruckImage': data.frontTruckImage?.path,
@@ -52,6 +53,7 @@ class ParamsRitHiveMapper {
       km: data['km'] as String,
       lat: data['lat'] as String?,
       long: data['long'] as String?,
+      dateTimeSave: data['dateTimeSave'] as String?,
 
       kmImage: XFile(data['kmImage'] as String),
       frontTruckImage: toXFile(data['frontTruckImage']),

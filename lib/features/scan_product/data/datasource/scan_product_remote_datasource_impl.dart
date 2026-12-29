@@ -82,28 +82,28 @@ class ScanProductRemoteDataSourceImpl implements ScanProductRemoteDataSource {
         'qty': params.qty,
         'foto1': await MultipartFile.fromFile(
           params.images![0].path,
-          filename: 'foto1.jpg', // ⬅️ selalu tambahkan filename
+          filename: 'foto1.webp', // ⬅️ selalu tambahkan filename
         ),
         // Collection if: hanya masuk ke map kalau kondisi true
         if (params.images!.length > 1)
           'foto2': await MultipartFile.fromFile(
             params.images![1].path,
-            filename: 'foto2.jpg',
+            filename: 'foto2.webp',
           ),
         if (AppRole.isDriver && params.images!.length > 2)
           'foto3': await MultipartFile.fromFile(
             params.images![2].path,
-            filename: 'foto3.jpg',
+            filename: 'foto3.webp',
           ),
         if (AppRole.isDriver && params.images!.length > 3)
           'foto4': await MultipartFile.fromFile(
             params.images![3].path,
-            filename: 'foto4.jpg',
+            filename: 'foto4.webp',
           ),
         if (AppRole.isDriver && params.images!.length > 4)
           'foto5': await MultipartFile.fromFile(
             params.images![4].path,
-            filename: 'foto5.jpg',
+            filename: 'foto5.webp',
           ),
       });
 

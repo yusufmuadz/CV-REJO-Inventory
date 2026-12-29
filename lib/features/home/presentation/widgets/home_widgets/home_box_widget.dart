@@ -41,6 +41,7 @@ class HomeBoxWidget extends StatelessWidget {
               iconColor: const Color(0xFF15803D),
               bgIconColor: const Color(0xFFDCFCE7),
               onTap: () async {
+                // controller.checkOfflineData();
                 controller.routeTo();
               },
             ),

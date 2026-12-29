@@ -56,7 +56,7 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
           if (params.role == 'deliver') 'gudang': 'BARANG JADI',
           '${nameFile}1': await MultipartHelper.fromNullableXFile(
             params.images?[0],
-            // filename: '${nameFile}1.jpg', // ⬅️ selalu tambahkan filename
+            // filename: '${nameFile}1.webp', // ⬅️ selalu tambahkan filename
           ),
           // Collection if: hanya masuk ke map kalau kondisi true
           if (params.images!.length > 1)
@@ -141,13 +141,13 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
         'desc': params.desc,
         'foto1': await MultipartFile.fromFile(
           params.images![0].path,
-          filename: 'foto1.jpg', // ⬅️ selalu tambahkan filename
+          filename: 'foto1.webp', // ⬅️ selalu tambahkan filename
         ),
         // Collection if: hanya masuk ke map kalau kondisi true
         if (params.images!.length > 1)
           'foto2': await MultipartFile.fromFile(
             params.images![1].path,
-            filename: 'foto2.jpg',
+            filename: 'foto2.webp',
           ),
       });
 
@@ -225,13 +225,13 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
         if (params.images.isNotEmpty)
           'file1': await MultipartFile.fromFile(
             params.images[0].path,
-            filename: 'file1.jpg', // ⬅️ selalu tambahkan filename
+            filename: 'file1.webp', // ⬅️ selalu tambahkan filename
           ),
         // Collection if: hanya masuk ke map kalau kondisi true
         if (params.images.length > 1)
           'file2': await MultipartFile.fromFile(
             params.images[1].path,
-            filename: 'file2.jpg',
+            filename: 'file2.webp',
           ),
       });
 
@@ -346,13 +346,13 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
         if (imagesTransportation.isNotEmpty)
           '${nameFile}1': await MultipartFile.fromFile(
             imagesTransportation[0].path,
-            filename: '${nameFile}1.jpg', // ⬅️ selalu tambahkan filename
+            filename: '${nameFile}1.webp', // ⬅️ selalu tambahkan filename
           ),
         // Collection if: hanya masuk ke map kalau kondisi true
         if (imagesMerchant.isNotEmpty)
           '${nameFile}2': await MultipartFile.fromFile(
             imagesMerchant[0].path,
-            filename: '${nameFile}2.jpg',
+            filename: '${nameFile}2.webp',
           ),
       });
 
@@ -408,12 +408,12 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
         if (imagesTransportation.isNotEmpty)
           'file_toko': await MultipartFile.fromFile(
             imagesTransportation[0].path,
-            filename: 'file_toko.jpg',
+            filename: 'file_toko.webp',
           ),
         if (imagesMerchant.isNotEmpty)
           'file_tagihan': await MultipartFile.fromFile(
             imagesMerchant[0].path,
-            filename: 'file_tagihan.jpg',
+            filename: 'file_tagihan.webp',
           ),
       });
 
@@ -474,7 +474,7 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
               'file_bukti',
               await MultipartFile.fromFile(
                 imagesPayment[0].path,
-                filename: 'file_bukti.jpg',
+                filename: 'file_bukti.webp',
               ),
             ),
           ]);
@@ -534,13 +534,13 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
         if (imagesAllItem.isNotEmpty)
           '${nameFile}1': await MultipartFile.fromFile(
             imagesAllItem[0].path,
-            filename: '${nameFile}1.jpg', // ⬅️ selalu tambahkan filename
+            filename: '${nameFile}1.webp', // ⬅️ selalu tambahkan filename
           ),
         // Collection if: hanya masuk ke map kalau kondisi true
         if (imagesAllItem.length > 1)
           '${nameFile}2': await MultipartFile.fromFile(
             imagesAllItem[1].path,
-            filename: '${nameFile}2.jpg',
+            filename: '${nameFile}2.webp',
           ),
       });
 
@@ -584,13 +584,13 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
         if (imagesHandover.isNotEmpty)
           '${nameFile}1': await MultipartFile.fromFile(
             imagesHandover[0].path,
-            filename: '${nameFile}1.jpg', // ⬅️ selalu tambahkan filename
+            filename: '${nameFile}1.webp', // ⬅️ selalu tambahkan filename
           ),
         // Collection if: hanya masuk ke map kalau kondisi true
         if (imagesHandover.length > 1)
           '${nameFile}2': await MultipartFile.fromFile(
             imagesHandover[1].path,
-            filename: '${nameFile}2.jpg',
+            filename: '${nameFile}2.webp',
           ),
       });
 
@@ -636,13 +636,13 @@ class EndingOrderRemoteDataSourceImpl implements EndingOrderRemoteDataSource {
         if (imagesPayment.isNotEmpty)
           '${nameFile}1': await MultipartFile.fromFile(
             imagesPayment[0].path,
-            filename: '${nameFile}1.jpg', // ⬅️ selalu tambahkan filename
+            filename: '${nameFile}1.webp', // ⬅️ selalu tambahkan filename
           ),
         // Collection if: hanya masuk ke map kalau kondisi true
         if (imagesPayment.length > 1)
           '${nameFile}2': await MultipartFile.fromFile(
             imagesPayment[1].path,
-            filename: '${nameFile}2.jpg',
+            filename: '${nameFile}2.webp',
           ),
       });
 
